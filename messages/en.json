@@ -131,7 +131,16 @@
     "ofTotal": "{total} in all",
     "noSeatsBody": "Draw your hall once and every seat shows up here.",
     "noSeatsAction": "Set up seats",
-    "sizeWord": "Size"
+    "sizeWord": "Size",
+    "strandedTitle": "{count, plural, one {1 student's seat was removed} other {# students' seats were removed}}",
+    "strandedBody": "These seats are no longer in the hall after the layout change. Give each student a new seat — their plan and fees stay the same.",
+    "strandedWas": "Was seat {label}",
+    "giveSeat": "Give new seat",
+    "autoAssign": "Give everyone a free seat automatically",
+    "autoAssignHint": "Each student gets a free seat in their own shift (girls' hall skipped). You can change any seat later.",
+    "showAllStranded": "See all {count}",
+    "autoAssignDone": "{placed, plural, one {1 student has} other {# students have}} a new seat",
+    "autoAssignSome": "{placed} got a new seat. No free seat for {left} — place them by hand."
   },
   "students": {
     "title": "Students",
@@ -475,8 +484,8 @@
     "seatsTitle": "How are the seats arranged?",
     "seatsHint": "For each hall, how many rows and how many seats in each row. Tap a seat to remove it (a pillar or a door).",
     "zoneName": "Hall / section name",
-    "rows": "How many rows?",
-    "cols": "Seats in each row?",
+    "rows": "How many rows? (front to back)",
+    "cols": "Seats in each row? (left to right)",
     "aisle": "Walkway after which seat?",
     "noAisle": "No walkway",
     "labels": "How are seats numbered?",
@@ -547,7 +556,11 @@
     "errFailed": "Couldn't save. Please try again.",
     "errInUse": "Some items are in use by students, so they were turned off instead of deleted.",
     "settingsLink": "Change library setup",
-    "settingsHint": "Seats, shifts, fees, staff"
+    "settingsHint": "Seats, shifts, fees, staff",
+    "lostTitle": "{count, plural, one {1 student's seat will be removed by this change} other {# students' seats will be removed by this change}}",
+    "lostBody": "After saving, the Seats screen will list these students at the top — give each one a new seat there. Their plan and fees won't change.",
+    "lostConfirm": "Understood, save",
+    "lostBack": "Wait, let me fix the layout"
   },
   "join": {
     "title": "Fill in your details",

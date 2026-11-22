@@ -14,14 +14,31 @@ import { cn } from "@/lib/cn";
 import { MAX_COLS, MAX_ROWS, cellKey, duplicateLabels, generateSeats, toLayoutPayload, totalSeats, type ZoneDraft } from "@/lib/layout";
 import { Field, Stepper, StepShell } from "./step-shell";
 
-export function LayoutBuilder({ initial, nextHref }: { initial: ZoneDraft[]; nextHref: string }) {
+export function LayoutBuilder({
+  initial,
+  nextHref,
+  occupied = {},
+}: {
+  initial: ZoneDraft[];
+  nextHref: string;
+  /** Seat label → how many students are booked on it now. */
+  occupied?: Record<string, number>;
+}) {
   const t = useTranslations("setup");
   const router = useRouter();
   const [zones, setZones] = useState<ZoneDraft[]>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [confirmLost, setConfirmLost] = useState(false);
 
   const dups = useMemo(() => duplicateLabels(zones), [zones]);
+  const lost = useMemo(() => {
+    const kept = new Set(zones.flatMap((z) => generateSeats(z).map((s) => s.label)));
+    const labels = Object.keys(occupied)
+      .filter((l) => !kept.has(l))
+      .sort(new Intl.Collator("en", { numeric: true }).compare);
+    return { labels, students: labels.reduce((n, l) => n + occupied[l], 0) };
+  }, [zones, occupied]);
   const update = (key: string, patch: Partial<ZoneDraft>) => setZones((zs) => zs.map((z) => (z.key === key ? { ...z, ...patch } : z)));
 
   function addZone() {
@@ -49,6 +66,12 @@ export function LayoutBuilder({ initial, nextHref }: { initial: ZoneDraft[]; nex
     setError(null);
     if (zones.some((z) => !z.name.trim())) return setError(t("zoneNameRequired"));
     if (dups.length) return setError(t("dupLabels", { labels: dups.slice(0, 5).join(", ") }));
+    // Removing seats that students sit on: say so plainly before saving.
+    if (lost.labels.length > 0 && !confirmLost) {
+      setConfirmLost(true);
+      return;
+    }
+    setConfirmLost(false);
     start(async () => {
       const res = await saveLayout(toLayoutPayload(zones));
       if (!res.ok) return setError(t("errFailed"));
@@ -68,6 +91,23 @@ export function LayoutBuilder({ initial, nextHref }: { initial: ZoneDraft[]; nex
           {t("addZone")}
         </Button>
         <p className="text-center text-lg font-semibold tabular">{t("totalSeats", { count: totalSeats(zones) })}</p>
+        {lost.labels.length > 0 ? (
+          <div role={confirmLost ? "alert" : undefined} className="rounded-[14px] border border-warning/40 bg-warning-soft p-4">
+            <p className="text-base font-semibold text-warning">{t("lostTitle", { count: lost.students })}</p>
+            <p className="mt-1 text-[15px] text-text tabular">{lost.labels.join(", ")}</p>
+            <p className="mt-2 text-[15px] text-text-2">{t("lostBody")}</p>
+            {confirmLost ? (
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <Button onClick={save} loading={pending}>
+                  {t("lostConfirm")}
+                </Button>
+                <Button variant="secondary" onClick={() => setConfirmLost(false)}>
+                  {t("lostBack")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
     </StepShell>
   );

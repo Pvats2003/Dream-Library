@@ -202,3 +202,14 @@ The automated admit takes about 1.7 s, so the only real limit on the 60-second g
 - Any text starting with = + - @ is defused so a name typed into the public QR form can never run as an Excel formula.
 - Tests: 5 unit (CSV format, Hindi, formula safety, rupees, time zone, file names) + 2 e2e (owner downloads and opens the Excel file; desk can't see or open it).
 - Note: ExcelJS pulls an old `uuid` with a "moderate" advisory that only applies to a way of calling it ExcelJS doesn't use.
+
+## Seat layout changes made safe — 2026-11-22
+
+Problem seen on the live library: after changing the layout, 23 students were still booked on removed seats (B1–D3, CB1, CB4). Removed seats are kept for history, but the map still drew them at their old spots on top of the new seats; new halls saved as one long column (A1–A18 one under another) made a tall strip; the Cabins hall had only removed seats.
+
+- Seat map hides removed seats and halls left empty.
+- Students on removed seats are listed above the map ("23 स्टूडेंट की सीट हटा दी गई है") with "नई सीट दें" each, plus "सबको अपने-आप खाली सीट दें" (free seat in their own shift, girls-only halls skipped). Undo never moves anyone back to a removed seat.
+- A hall that is one line of seats shows as neat wrapping rows.
+- Setup warns before saving a layout that removes seats students sit on (lists the seats and count; "समझ गया, सेव करें" / "रुकें").
+- Setup wording: "कितनी कतारें? (आगे से पीछे)" and "हर कतार में कितनी सीटें? (बाएँ से दाएँ)".
+- Checked by recreating the live layout locally: 23 students placed in one tap; 136 unit + 46 e2e tests pass.

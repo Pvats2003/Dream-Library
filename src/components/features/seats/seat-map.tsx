@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, Flame, MessageCircle, Minus, Phone, Plus, UserRound, Venus, X } from "lucide-react";
+import { AlertTriangle, ArrowRightLeft, Wand2, Flame, MessageCircle, Minus, Phone, Plus, UserRound, Venus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -123,6 +123,8 @@ export function SeatMap({
   const [openSeat, setOpenSeat] = useState<string | null>(null);
   const [moving, setMoving] = useState<{ occupant: MapOccupant; fromSeat: MapSeat } | null>(null);
   const [flash, setFlash] = useState<Set<string>>(() => new Set());
+  const [showAllStranded, setShowAllStranded] = useState(false);
+  const [autoBusy, setAutoBusy] = useState(false);
   const [, start] = useTransition();
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -133,14 +135,28 @@ export function SeatMap({
   }, [shiftId, shifts, moving]);
   const rangeKey = range ? range.join("-") : ALL;
 
+  // Seats removed in setup stay in the records (for history) but leave the map.
+  // Anyone still booked on one is listed above the map to be given a new seat.
+  const visibleZones = useMemo(
+    () => zones.map((z) => ({ ...z, seats: z.seats.filter((s) => s.isActive) })).filter((z) => z.seats.length > 0),
+    [zones],
+  );
+  const stranded = useMemo(
+    () =>
+      zones.flatMap((z) =>
+        z.seats.filter((s) => !s.isActive).flatMap((s) => s.occupants.map((o) => ({ occupant: o, seat: s }))),
+      ),
+    [zones],
+  );
+
   const computed = useMemo(
     () =>
-      zones.map((z) => {
+      visibleZones.map((z) => {
         const seats = z.seats.map((s) => ({ seat: s, ...stateFor(s, range, today) }));
         const open = seats.filter((s) => s.state !== "inactive");
         return { zone: z, seats, free: open.filter((s) => s.state === "free").length, total: open.length };
       }),
-    [zones, range, today],
+    [visibleZones, range, today],
   );
 
   function pulse(ids: string[]) {
@@ -177,11 +193,44 @@ export function SeatMap({
       setMoving(null);
       router.refresh();
       if (!isUndo) {
-        toast(t("moved", { name: occupant.studentName, label: to.label }), {
-          action: { label: t("undo"), onClick: () => doMove(occupant, from, to, true) },
-        });
+        // No "undo" back to a seat that has been removed from the hall.
+        toast(
+          t("moved", { name: occupant.studentName, label: to.label }),
+          from.isActive ? { action: { label: t("undo"), onClick: () => doMove(occupant, from, to, true) } } : {},
+        );
       }
     });
+  }
+
+  /**
+   * Give every student whose seat was removed a free seat in their own
+   * shift, one by one, in seat order. Girls-only halls are skipped (we
+   * don't know who is a girl here); those can be placed by hand.
+   */
+  async function autoAssign() {
+    setAutoBusy(true);
+    const taken = new Map<string, [number, number][]>();
+    const open = visibleZones
+      .filter((z) => !z.girlsOnly)
+      .flatMap((z) => z.seats)
+      .map((s) => {
+        taken.set(s.id, s.occupants.map((o) => [o.startMin, o.endMin]));
+        return s;
+      });
+    let placed = 0;
+    for (const { occupant } of stranded) {
+      const want: [number, number] = [occupant.startMin, occupant.endMin];
+      const seat = open.find((s) => !(taken.get(s.id) ?? []).some((r) => overlaps({ startMin: r[0], endMin: r[1] }, want)));
+      if (!seat) continue;
+      const res = await moveSeat(occupant.subscriptionId, seat.id);
+      if (!res.ok) continue;
+      taken.get(seat.id)!.push(want);
+      placed += 1;
+    }
+    setAutoBusy(false);
+    router.refresh();
+    const left = stranded.length - placed;
+    toast(left > 0 ? t("autoAssignSome", { placed, left }) : t("autoAssignDone", { placed }), left > 0 ? { tone: "error" } : {});
   }
 
   function onTile(seat: MapSeat, state: SeatState) {
@@ -261,12 +310,61 @@ export function SeatMap({
         </div>
       ) : null}
 
+      {stranded.length > 0 && !moving ? (
+        <section className="mt-4 rounded-[20px] border border-warning/40 bg-warning-soft p-4" aria-labelledby="stranded">
+          <h2 id="stranded" className="flex items-center gap-2 text-lg font-semibold text-warning">
+            <AlertTriangle className="size-5 shrink-0" aria-hidden />
+            {t("strandedTitle", { count: stranded.length })}
+          </h2>
+          <p className="mt-1 text-[15px] text-text-2">{t("strandedBody")}</p>
+          <Button className="mt-3" block loading={autoBusy} onClick={autoAssign}>
+            <Wand2 aria-hidden />
+            {t("autoAssign")}
+          </Button>
+          <p className="mt-1.5 text-sm text-text-2">{t("autoAssignHint")}</p>
+          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+            {(showAllStranded ? stranded : stranded.slice(0, 3)).map(({ occupant, seat }) => (
+              <li key={occupant.subscriptionId} className="flex items-center gap-3 px-3 py-2.5">
+                <Avatar name={occupant.studentName} className="size-10 text-sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-semibold">{occupant.studentName}</p>
+                  <p className="truncate text-[15px] text-text-2">
+                    {t("strandedWas", { label: seat.label })} · {shifts.find((x) => x.id === occupant.shiftId)?.name ?? ""}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  className="h-12 shrink-0 text-[15px]"
+                  onClick={() => {
+                    setHeat(false);
+                    setMoving({ occupant, fromSeat: seat });
+                  }}
+                >
+                  <ArrowRightLeft aria-hidden />
+                  {t("giveSeat")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {stranded.length > 3 && !showAllStranded ? (
+            <Button variant="ghost" block className="mt-1" onClick={() => setShowAllStranded(true)}>
+              {t("showAllStranded", { count: stranded.length })}
+            </Button>
+          ) : null}
+        </section>
+      ) : null}
+
       <div className="mt-4 grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
         {computed.map(({ zone, seats, free, total }) => {
           const xs = seats.map((s) => s.seat.x);
           const cols = Math.max(...xs) + 1;
           const used = new Set(xs);
-          const template = Array.from({ length: cols }, (_, i) => (used.has(i) ? `minmax(${minTile}px, 1fr)` : "10px")).join(" ");
+          // A hall that is one long line (one column or one row) is shown as
+          // neat wrapping rows instead of a very tall or very wide strip.
+          const line = used.size === 1 || new Set(seats.map((s) => s.seat.y)).size === 1;
+          const template = line
+            ? `repeat(auto-fill, minmax(${Math.max(minTile, 48)}px, 1fr))`
+            : Array.from({ length: cols }, (_, i) => (used.has(i) ? `minmax(${minTile}px, 1fr)` : "10px")).join(" ");
           const maxTile = Math.max(56, minTile);
           return (
             <section
@@ -301,17 +399,20 @@ export function SeatMap({
                 <ul
                   key={rangeKey}
                   className="grid gap-1.5 sm:gap-2"
-                  style={{ gridTemplateColumns: template, maxWidth: zoom === 0 ? used.size * maxTile + (cols - used.size) * 10 : undefined }}
+                  style={{
+                    gridTemplateColumns: template,
+                    maxWidth: zoom === 0 && !line ? used.size * maxTile + (cols - used.size) * 10 : undefined,
+                  }}
                 >
-                  {seats.map(({ seat, state, who }) => {
+                  {seats.map(({ seat, state, who }, index) => {
                     const pct = usage[seat.id] ?? 0;
                     const disabled = Boolean(moving) && (state !== "free" || seat.id === moving?.fromSeat.id);
-                    const delay = Math.min((seat.x + seat.y) * 14, 280);
+                    const delay = Math.min((line ? index : seat.x + seat.y) * 14, 280);
                     return (
                       <li
                         key={seat.id}
                         className="seat-in [container-type:inline-size]"
-                        style={{ gridColumnStart: seat.x + 1, gridRowStart: seat.y + 1, animationDelay: `${delay}ms` }}
+                        style={line ? { animationDelay: `${delay}ms` } : { gridColumnStart: seat.x + 1, gridRowStart: seat.y + 1, animationDelay: `${delay}ms` }}
                       >
                         {heat && seat.isActive ? (
                           <button
@@ -362,7 +463,7 @@ export function SeatMap({
         <section className="mt-5" aria-label={t("legend")}>
           <h2 className="mb-2 text-[15px] font-semibold text-text-2">{t("legend")}</h2>
           <ul className="flex flex-wrap gap-x-5 gap-y-3">
-            {(["free", "taken", "expiring", "overdue", "inactive"] as const).map((s) => (
+            {(["free", "taken", "expiring", "overdue"] as const).map((s) => (
               <li key={s} className="flex items-center gap-2 text-[15px] text-text-2">
                 <span className={cn("relative size-7 rounded-t-[5px] rounded-b-[9px]", TILE[s])} aria-hidden />
                 {t(s)}
