@@ -224,3 +224,10 @@ Problem: a student taking Morning + Evening (but not the afternoon) couldn't be 
 - **Setup → plans:** a ready-made plan can include several shifts (e.g. "Morning + Evening ₹1,000") and run for months or days.
 - Shown everywhere as "Morning + Evening" (seat sheet, student list, profile, receipt, Excel export); own hours as "7 am – 11 am".
 - Tests: 19 new database tests (combos, afternoon stays free, clashes refused, own hours, bad input, permissions, renewals), 5 new unit tests, 2 new e2e (owner books Morning + Night for 45 days at ₹1,500; desk can't). Totals: 141 unit, 119 database, 50 e2e — all pass.
+
+## QR form: more than one shift — 2026-11-22
+
+- Students can tick several shifts on the QR form (e.g. Morning + Evening); Full Day stays on its own. Stored as `join_requests.shift_ids` (migration 0009, applied locally and on hosted; the older one-shift form still works).
+- Approving: if a ready-made plan covers exactly those shifts, it's suggested; otherwise the sheet opens "अपनी मर्ज़ी से तय करें" with the ticked shifts pre-selected and the fee suggested as the sum of each shift's monthly plan (editable). `import_student` now takes a plan or the owner's own terms (same permission rule as admit).
+- Request cards and the student list show "Morning + Evening".
+- Tests: 8 new database tests (127 total), 1 new unit test (142), 1 new e2e — QR form with Morning + Evening approved at the owner's fee (52 e2e total). All pass.

@@ -13,7 +13,7 @@ export default async function RequestsPage() {
   const [{ data: rows, error }, admit] = await Promise.all([
     supabase
       .from("join_requests")
-      .select("id, name, phone, gender, shift_id, seat_label, last_paid_on, exam_target, created_at")
+      .select("id, name, phone, gender, shift_ids, seat_label, last_paid_on, exam_target, created_at")
       .eq("library_id", membership.libraryId)
       .eq("status", "pending")
       .order("created_at")
@@ -26,7 +26,7 @@ export default async function RequestsPage() {
     name: r.name,
     phone: r.phone,
     gender: r.gender,
-    shiftId: r.shift_id,
+    shiftIds: r.shift_ids,
     seatLabel: r.seat_label,
     lastPaidOn: r.last_paid_on,
     examTarget: r.exam_target,

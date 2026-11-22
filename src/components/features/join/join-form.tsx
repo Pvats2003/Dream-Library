@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Loader2, Lock } from "lucide-react";
+import { Check, CircleCheck, Loader2, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -36,7 +36,7 @@ export function JoinForm({
   code: string;
   libraryName: string;
   city: string | null;
-  shifts: { id: string; name: string; startMin: number; endMin: number }[];
+  shifts: { id: string; name: string; startMin: number; endMin: number; isFullDay?: boolean }[];
   today: string;
 }) {
   const t = useTranslations("join");
@@ -48,7 +48,14 @@ export function JoinForm({
   const [gender, setGender] = useState<"male" | "female" | "other" | null>(
     null,
   );
-  const [shiftId, setShiftId] = useState<string | null>(null);
+  // More than one shift is fine (e.g. Morning + Evening); Full Day stands alone.
+  const [shiftIds, setShiftIds] = useState<string[]>([]);
+  const toggleShift = (id: string) =>
+    setShiftIds((cur) => {
+      if (cur.includes(id)) return cur.filter((x) => x !== id);
+      const full = shifts.find((s) => s.id === id)?.isFullDay;
+      return full ? [id] : [...cur.filter((x) => !shifts.find((s) => s.id === x)?.isFullDay), id];
+    });
   const [seat, setSeat] = useState("");
   const [lastPaid, setLastPaid] = useState("");
   const [exam, setExam] = useState<string | null>(null);
@@ -63,14 +70,14 @@ export function JoinForm({
     setError(null);
     if (!name.trim()) return setError("nameRequired");
     if (digits.length !== 10) return setError("invalidPhone");
-    if (shifts.length > 0 && !shiftId) return setError("shiftRequired");
+    if (shifts.length > 0 && shiftIds.length === 0) return setError("shiftRequired");
     start(async () => {
       const res = await submitJoin({
         code,
         name,
         phone: digits,
         gender,
-        shiftId,
+        shiftIds,
         seatLabel: seat,
         lastPaidOn: lastPaid,
         examTarget: exam ?? "",
@@ -85,7 +92,7 @@ export function JoinForm({
     setName("");
     setDigits("");
     setGender(null);
-    setShiftId(null);
+    setShiftIds([]);
     setSeat("");
     setLastPaid("");
     setExam(null);
@@ -214,17 +221,38 @@ export function JoinForm({
 
             {shifts.length > 0 ? (
               <Labelled label={t("shift")}>
-                <ChoiceGroup
-                  label={t("shift")}
-                  columns={1}
-                  value={shiftId}
-                  onChange={setShiftId}
-                  options={shifts.map((s) => ({
-                    value: s.id,
-                    label: s.name,
-                    hint: `${formatMinutesShort(s.startMin, locale)} – ${formatMinutesShort(s.endMin, locale)}`,
-                  }))}
-                />
+                <p className="-mt-1 mb-2 text-[15px] text-text-2">{t("shiftMany")}</p>
+                <div className="grid gap-2" role="group" aria-label={t("shift")}>
+                  {shifts.map((s) => {
+                    const on = shiftIds.includes(s.id);
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={on}
+                        onClick={() => toggleShift(s.id)}
+                        className={cn(
+                          "flex min-h-14 items-center gap-3 rounded-[14px] border px-4 py-2.5 text-left transition-colors",
+                          on ? "border-brand bg-brand-soft" : "border-border-input bg-surface hover:bg-surface-2",
+                        )}
+                      >
+                        <span
+                          className={cn("grid size-6 shrink-0 place-items-center rounded-[7px] border-2", on ? "border-brand bg-brand text-brand-fg" : "border-border-input")}
+                          aria-hidden
+                        >
+                          {on ? <Check className="size-4" strokeWidth={3} /> : null}
+                        </span>
+                        <span className="min-w-0">
+                          <span className={cn("block text-base font-semibold", on && "text-brand-soft-fg")}>{s.name}</span>
+                          <span className="block text-sm text-text-2 tabular">
+                            {formatMinutesShort(s.startMin, locale)} – {formatMinutesShort(s.endMin, locale)}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </Labelled>
             ) : null}
 

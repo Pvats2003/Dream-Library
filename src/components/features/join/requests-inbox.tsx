@@ -20,8 +20,12 @@ import { formatINR } from "@/lib/money";
 import { formatMobile, normalizeIndianMobile } from "@/lib/phone";
 import { analyzeRequest, defaultPlanFor, periodFor, resolveBatch, type JoinRequest, type Proposal } from "@/lib/requests";
 import { isSeatFree } from "@/lib/seats";
+import { mergeBlocks, shiftsToBlocks } from "@/lib/blocks";
+import { CustomTerms, type CustomDraft } from "@/components/features/admit/custom-terms";
 
 type Item = { request: JoinRequest; proposal: Proposal };
+
+const CUSTOM = "custom";
 
 export function RequestsInbox({ requests, data, existingPhones }: { requests: JoinRequest[]; data: AdmitData; existingPhones: string[] }) {
   const t = useTranslations("requests");
@@ -43,7 +47,13 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
   }, [requests, data, existingPhones]);
 
   const clean = items.filter((i) => i.proposal.problems.length === 0);
-  const shiftName = (id: string | null) => data.shifts.find((s) => s.id === id)?.name;
+  // "Morning + Evening" for students who ticked more than one shift.
+  const shiftName = (ids: string[]) =>
+    data.shifts
+      .filter((s) => ids.includes(s.id))
+      .sort((a, b) => a.startMin - b.startMin)
+      .map((s) => s.name)
+      .join(" + ") || null;
 
   function toInput(i: Item): ImportInput {
     return {
@@ -53,6 +63,7 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
       gender: i.request.gender,
       examTarget: i.request.examTarget,
       planId: i.proposal.planId!,
+      terms: null,
       seatId: i.proposal.seatId,
       startDate: i.proposal.startDate,
       pendingPaise: 0,
@@ -110,7 +121,7 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
                   <p className="truncate text-lg font-semibold">{r.name}</p>
                   <p className="text-sm text-text-2 tabular">{formatMobile(r.phone)}</p>
                   <p className="mt-1 text-sm text-text-2">
-                    {[shiftName(r.shiftId), r.seatLabel ? t("seatSaid", { label: r.seatLabel }) : null, r.lastPaidOn ? t("paidOn", { date: formatDay(r.lastPaidOn, locale) }) : null]
+                    {[shiftName(r.shiftIds), r.seatLabel ? t("seatSaid", { label: r.seatLabel }) : null, r.lastPaidOn ? t("paidOn", { date: formatDay(r.lastPaidOn, locale) }) : null]
                       .filter(Boolean)
                       .join(" · ")}
                   </p>
@@ -196,7 +207,8 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
   );
 }
 
-function errKey(e: "phoneExists" | "seatTaken" | "alreadyDone" | "invalid" | "failed") {
+function errKey(e: "phoneExists" | "seatTaken" | "alreadyDone" | "noCustom" | "invalid" | "failed") {
+  if (e === "noCustom") return "errNoCustom";
   return ({ phoneExists: "errPhoneExists", seatTaken: "errSeatTaken", alreadyDone: "errAlreadyDone", invalid: "errInvalid", failed: "errFailed" } as const)[e];
 }
 
@@ -216,11 +228,27 @@ function ConfirmSheet({
 }) {
   const t = useTranslations("requests");
   const ta = useTranslations("admit");
+  const shiftLabel = (ids: string[]) =>
+    data.shifts
+      .filter((s) => ids.includes(s.id))
+      .sort((a, b) => a.startMin - b.startMin)
+      .map((s) => s.name)
+      .join(" + ");
   const locale = useLocale() as AppLocale;
   const [name, setName] = useState(request?.name ?? "");
   const [digits, setDigits] = useState(request?.phone.replace(/^\+91/, "") ?? "");
   const [gender, setGender] = useState(request?.gender ?? null);
-  const [planId, setPlanId] = useState<string>(proposal?.planId ?? defaultPlanFor(data.plans[0]?.shiftIds[0] ?? null, data.plans)?.id ?? data.plans[0]?.id ?? "");
+  // A ready-made plan if one covers exactly the shifts they ticked; otherwise
+  // (e.g. Morning + Evening with no such plan) the owner sets the terms.
+  const asked = request?.shiftIds ?? [];
+  const matching = proposal?.planId ?? (asked.length ? defaultPlanFor(asked, data.plans)?.id : null) ?? null;
+  const [planId, setPlanId] = useState<string>(matching ?? (asked.length > 1 && data.canDiscount ? CUSTOM : (data.plans[0]?.id ?? "")));
+  const [custom, setCustom] = useState<CustomDraft>(() => {
+    // Suggest the sum of each shift's own monthly plan as the fee.
+    const singles = asked.map((id) => defaultPlanFor([id], data.plans));
+    const sum = singles.every((p) => p && p.months === 1) ? singles.reduce((n, p) => n + (p?.pricePaise ?? 0), 0) : null;
+    return { shiftIds: asked, own: [], unit: "months", count: 1, pricePaise: asked.length ? sum : null };
+  });
   const [startDate, setStartDate] = useState(proposal?.startDate ?? request?.lastPaidOn ?? data.today);
   const [seatId, setSeatId] = useState<string>(proposal?.seatId ?? "");
   const [fees, setFees] = useState<"paid" | "some" | "none">("paid");
@@ -228,7 +256,25 @@ function ConfirmSheet({
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
 
-  const plan = data.plans.find((p) => p.id === planId);
+  const isCustom = planId === CUSTOM;
+  const customOk =
+    custom.pricePaise !== null && (custom.shiftIds.length > 0 || (custom.own.length > 0 && custom.own.every(([a, b]) => a < b)));
+  const readyPlan = data.plans.find((p) => p.id === planId);
+  // Whatever was chosen, in one shape: hours, length, fee.
+  const plan = useMemo(
+    () =>
+      isCustom
+        ? customOk
+          ? {
+              blocks: custom.shiftIds.length ? shiftsToBlocks(custom.shiftIds, data.shifts) : mergeBlocks(custom.own),
+              months: custom.unit === "months" ? custom.count : null,
+              days: custom.unit === "days" ? custom.count : null,
+              pricePaise: custom.pricePaise ?? 0,
+            }
+          : undefined
+        : readyPlan,
+    [isCustom, customOk, custom, data.shifts, readyPlan],
+  );
   const period = plan && startDate ? periodFor(plan, startDate) : null;
   const ended = period ? period.end < data.today : false;
   const freeSeats = useMemo(() => {
@@ -248,7 +294,17 @@ function ConfirmSheet({
         phone: digits,
         gender,
         examTarget: request?.examTarget ?? null,
-        planId: plan.id,
+        planId: isCustom ? null : (readyPlan?.id ?? null),
+        terms: isCustom
+          ? {
+              planId: null,
+              shiftIds: custom.shiftIds,
+              blocks: custom.shiftIds.length ? [] : plan.blocks,
+              months: plan.months,
+              days: plan.days,
+              pricePaise: plan.pricePaise,
+            }
+          : null,
         seatId: ended ? null : seatId || null,
         startDate,
         pendingPaise: Math.min(pendingPaise, plan.pricePaise),
@@ -308,8 +364,22 @@ function ConfirmSheet({
                 {p.name} · {formatINR(p.pricePaise)}
               </option>
             ))}
+            {data.canDiscount ? <option value={CUSTOM}>{t("customOption")}</option> : null}
           </select>
+          {asked.length > 1 && !matching ? (
+            <p className="mt-1.5 text-[15px] text-text-2">{t("askedShifts", { shifts: shiftLabel(asked) })}</p>
+          ) : null}
         </Row>
+        {isCustom ? (
+          <CustomTerms
+            value={custom}
+            onChange={(v) => {
+              setCustom(v);
+              setSeatId("");
+            }}
+            shifts={data.shifts}
+          />
+        ) : null}
         <Row label={t("periodStart")} htmlFor="rq-start">
           <Input id="rq-start" type="date" className="h-12 w-56 text-base" max={data.today} value={startDate} onChange={(e) => e.target.value && setStartDate(e.target.value)} />
         </Row>

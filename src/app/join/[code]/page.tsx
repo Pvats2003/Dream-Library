@@ -35,7 +35,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
       code={code}
       libraryName={form.library_name}
       city={form.city}
-      shifts={form.shifts.map((s) => ({ id: s.id, name: s.name, startMin: s.start_min, endMin: s.end_min }))}
+      shifts={form.shifts.map((s) => ({ id: s.id, name: s.name, startMin: s.start_min, endMin: s.end_min, isFullDay: s.is_full_day }))}
       today={todayInTz()}
     />
   );

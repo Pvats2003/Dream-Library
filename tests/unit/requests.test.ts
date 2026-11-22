@@ -12,7 +12,7 @@ const seat = (label: string, extra: Partial<SeatInfo> = {}): SeatInfo => ({
   id: label, label, zoneId: null, x: 0, y: 0, isActive: true, tags: [], bookings: [], ...extra,
 });
 const base: JoinRequest = {
-  id: "r1", name: "Rahul", phone: "+919800000001", gender: "male", shiftId: "morning",
+  id: "r1", name: "Rahul", phone: "+919800000001", gender: "male", shiftIds: ["morning"],
   seatLabel: "a-1", lastPaidOn: "2026-11-10", examTarget: null, createdAt: "2026-11-21T05:00:00Z",
 };
 const ctx = (extra = {}) => ({ plans, shifts, seats: [seat("A1"), seat("A2")], existingPhones: new Set<string>(), today, ...extra });
@@ -33,7 +33,7 @@ describe("analyzeRequest", () => {
   });
 
   it("flags missing date, shift and seat", () => {
-    const r = analyzeRequest({ ...base, lastPaidOn: null, shiftId: null, seatLabel: null }, ctx());
+    const r = analyzeRequest({ ...base, lastPaidOn: null, shiftIds: [], seatLabel: null }, ctx());
     expect(r.problems).toEqual(expect.arrayContaining(["noDate", "noShift", "noSeat"]));
     expect(r.startDate).toBe(today);
   });
@@ -50,5 +50,15 @@ describe("resolveBatch", () => {
     const out = resolveBatch([b, a]);
     expect(out.find((x) => x.request.id === "a")!.proposal.problems).toEqual([]);
     expect(out.find((x) => x.request.id === "b")!.proposal.problems).toContain("seatTaken");
+  });
+
+  it("Morning + Evening only matches a plan for exactly those shifts", () => {
+    const evening = { id: "pe", shiftIds: ["evening"], blocks: [[1080, 1380]] as [number, number][], months: 1, days: null, pricePaise: 50000 };
+    const combo = { id: "pme", shiftIds: ["evening", "morning"], blocks: [[360, 720], [1080, 1380]] as [number, number][], months: 1, days: null, pricePaise: 100000 };
+    const c = { ...ctx(), plans: [...ctx().plans, evening] };
+    const both = analyzeRequest({ ...base, shiftIds: ["morning", "evening"], seatLabel: null }, c);
+    expect(both.planId).toBeNull();
+    expect(both.problems).toContain("noPlan");
+    expect(analyzeRequest({ ...base, shiftIds: ["morning", "evening"], seatLabel: null }, { ...c, plans: [...c.plans, combo] }).planId).toBe("pme");
   });
 });

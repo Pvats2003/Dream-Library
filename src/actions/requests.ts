@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { normalizeIndianMobile } from "@/lib/phone";
+import { termsSchema } from "@/lib/schemas/admit";
 import { requireLibrary } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 export type ImportResult =
   | { ok: true; studentId: string }
-  | { ok: false; error: "phoneExists" | "seatTaken" | "alreadyDone" | "invalid" | "failed" };
+  | { ok: false; error: "phoneExists" | "seatTaken" | "alreadyDone" | "noCustom" | "invalid" | "failed" };
 
 const schema = z.object({
   requestId: z.uuid().nullable(),
@@ -16,12 +17,15 @@ const schema = z.object({
   phone: z.string(),
   gender: z.enum(["male", "female", "other"]).nullable(),
   examTarget: z.string().trim().max(60).nullable(),
-  planId: z.uuid(),
+  planId: z.uuid().nullable(),
+  /** The owner's own terms instead of a ready-made plan (e.g. Morning + Evening). */
+  terms: termsSchema.nullable().default(null),
   seatId: z.uuid().nullable(),
   startDate: z.iso.date(),
   pendingPaise: z.number().int().min(0),
 });
 export type ImportInput = z.input<typeof schema>;
+const schemaChecked = schema.refine((v) => v.planId !== null || v.terms !== null);
 
 function refresh() {
   for (const p of ["/today", "/seats", "/students", "/fees", "/students/requests"]) revalidatePath(p);
@@ -39,7 +43,18 @@ async function importOne(v: z.output<typeof schema>, libraryId: string): Promise
       phone,
       gender: v.gender,
       exam_target: v.examTarget,
-      plan_id: v.planId,
+      ...(v.terms
+        ? {
+            terms: {
+              plan_id: v.terms.planId,
+              shift_ids: v.terms.shiftIds,
+              blocks: v.terms.blocks,
+              months: v.terms.months,
+              days: v.terms.days,
+              price_paise: v.terms.pricePaise,
+            },
+          }
+        : { plan_id: v.planId }),
       seat_id: v.seatId,
       start_date: v.startDate,
       pending_paise: v.pendingPaise,
@@ -49,6 +64,8 @@ async function importOne(v: z.output<typeof schema>, libraryId: string): Promise
     if (error.message.includes("PHONE_EXISTS")) return { ok: false, error: "phoneExists" };
     if (error.code === "23P01") return { ok: false, error: "seatTaken" };
     if (error.message.includes("REQUEST_DONE")) return { ok: false, error: "alreadyDone" };
+    if (error.message.includes("NO_CUSTOM_PERMISSION")) return { ok: false, error: "noCustom" };
+    if (/BAD_TIMING|BAD_DURATION|BAD_PRICE|NO_TIMING|OVERPAYMENT/.test(error.message)) return { ok: false, error: "invalid" };
     console.error("import_student", error);
     return { ok: false, error: "failed" };
   }
@@ -57,7 +74,7 @@ async function importOne(v: z.output<typeof schema>, libraryId: string): Promise
 
 /** Add an existing student, from a request or typed by staff. */
 export async function importStudent(input: ImportInput): Promise<ImportResult> {
-  const v = schema.safeParse(input);
+  const v = schemaChecked.safeParse(input);
   if (!v.success) return { ok: false, error: "invalid" };
   const { membership } = await requireLibrary();
   const res = await importOne(v.data, membership.libraryId);
@@ -71,7 +88,7 @@ export async function importMany(inputs: ImportInput[]): Promise<{ added: number
   let added = 0;
   const failed: string[] = [];
   for (const input of inputs.slice(0, 200)) {
-    const v = schema.safeParse(input);
+    const v = schemaChecked.safeParse(input);
     if (!v.success) {
       failed.push(String(input.requestId));
       continue;

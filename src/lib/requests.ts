@@ -10,7 +10,8 @@ export type JoinRequest = {
   name: string;
   phone: string;
   gender: "male" | "female" | "other" | null;
-  shiftId: string | null;
+  /** Shifts they ticked on the QR form (e.g. Morning + Evening). */
+  shiftIds: string[];
   seatLabel: string | null;
   lastPaidOn: string | null;
   examTarget: string | null;
@@ -30,15 +31,22 @@ export type Proposal = {
   problems: Problem[];
 };
 
-/** The plan to suggest for a shift: its 1-month plan, else its first plan. */
-export function defaultPlanFor(shiftId: string | null, plans: PlanLite[]): PlanLite | null {
-  if (!shiftId) return null;
-  // Plans for exactly that one shift (not combos like Morning + Evening).
-  const forShift = plans.filter((p) => p.shiftIds.length === 1 && p.shiftIds[0] === shiftId);
+/**
+ * The plan to suggest for the shifts they ticked: a ready-made plan covering
+ * exactly those shifts (1-month one first). Morning + Evening only matches a
+ * "Morning + Evening" plan; otherwise the owner sets the terms when approving.
+ */
+export function defaultPlanFor(shiftIds: string[] | string | null, plans: PlanLite[]): PlanLite | null {
+  const want = [...new Set(typeof shiftIds === "string" ? [shiftIds] : (shiftIds ?? []))].sort();
+  if (want.length === 0) return null;
+  const forShift = plans.filter((p) => {
+    const have = [...new Set(p.shiftIds)].sort();
+    return have.length === want.length && have.every((x, i) => x === want[i]);
+  });
   return forShift.find((p) => p.months === 1) ?? forShift[0] ?? null;
 }
 
-export function periodFor(plan: PlanLite, startDate: string) {
+export function periodFor(plan: { months: number | null; days: number | null }, startDate: string) {
   return planPeriod(startDate, plan.months ? { months: plan.months } : { days: plan.days ?? 30 });
 }
 
@@ -49,8 +57,8 @@ export function analyzeRequest(
   const problems: Problem[] = [];
   if (ctx.existingPhones.has(r.phone)) problems.push("phoneExists");
 
-  const plan = defaultPlanFor(r.shiftId, ctx.plans);
-  if (!r.shiftId) problems.push("noShift");
+  const plan = defaultPlanFor(r.shiftIds, ctx.plans);
+  if (r.shiftIds.length === 0) problems.push("noShift");
   else if (!plan) problems.push("noPlan");
 
   if (!r.lastPaidOn) problems.push("noDate");

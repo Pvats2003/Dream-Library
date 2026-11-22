@@ -22,7 +22,7 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await student.goto(path);
   await student.locator("#j-name").fill("QR Student");
   await student.locator("#j-phone").fill(phone);
-  await student.getByRole("radio", { name: /Morning/ }).click();
+  await student.getByRole("checkbox", { name: /Morning/ }).click();
   await student.getByRole("button", { name: "भेजें" }).click();
   await expect(student.getByText("धन्यवाद, QR!")).toBeVisible();
 

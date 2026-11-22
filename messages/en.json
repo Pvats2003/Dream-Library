@@ -609,7 +609,7 @@
     "sending": "Sending…",
     "nameRequired": "Enter your name",
     "invalidPhone": "Enter a correct 10-digit mobile number",
-    "shiftRequired": "Choose your shift",
+    "shiftRequired": "Pick at least one shift",
     "tooMany": "This number has sent too many times. Try tomorrow or talk to the library.",
     "failed": "Couldn't send. Check your internet and try again.",
     "doneTitle": "Thank you, {name}!",
@@ -617,7 +617,8 @@
     "another": "Fill in for a friend",
     "badLinkTitle": "This link isn't working",
     "badLinkBody": "Ask the library for a new QR code or link.",
-    "privacy": "Only the library can see your details."
+    "privacy": "Only the library can see your details.",
+    "shiftMany": "Come in more than one shift? Tick them all, e.g. Morning + Evening."
   },
   "joinShare": {
     "title": "Students fill in their details",
@@ -687,7 +688,10 @@
     "errAlreadyDone": "This request was already confirmed or removed.",
     "errFailed": "Couldn't do that. Please try again.",
     "errInvalid": "Name, a correct mobile number and a plan are needed.",
-    "emptyAction": "See the QR poster"
+    "emptyAction": "See the QR poster",
+    "customOption": "Set it yourself…",
+    "askedShifts": "Student picked: {shifts}. There's no ready-made plan for this — set the fee and timing yourself.",
+    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee."
   },
   "receipt": {
     "title": "Fee receipt",
