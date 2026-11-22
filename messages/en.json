@@ -358,7 +358,27 @@
     "errLoad": "Couldn't load. Please try again.",
     "noPlans": "Set up plans in Settings first.",
     "deleteDigit": "Delete last digit",
-    "seatFound": "Seat booked!"
+    "seatFound": "Seat booked!",
+    "customTitle": "Set it yourself",
+    "customHint": "Mix any shifts, own hours, months or days, and the fee",
+    "customWhen": "When will they come?",
+    "customWhenHint": "You can pick more than one shift, e.g. Morning + Evening.",
+    "customOwnTime": "Own hours",
+    "customFrom": "From",
+    "customTo": "To",
+    "customAddTime": "Add another time",
+    "customRemoveTime": "Remove this time",
+    "customBadTime": "The end time must be after the start",
+    "customHowLong": "For how long?",
+    "customMonths": "Months",
+    "customDays": "Days",
+    "customLess": "Less",
+    "customMore": "More",
+    "customPrice": "Total fee",
+    "samePrev": "Same as last time",
+    "nMonths": "{count, plural, one {1 month} other {# months}}",
+    "nDays": "{count, plural, one {1 day} other {# days}}",
+    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee."
   },
   "profile": {
     "back": "Students",
@@ -463,7 +483,8 @@
     "reverseReason": "Why are you cancelling it?",
     "reverseConfirm": "Yes, cancel it",
     "reversed": "Payment cancelled",
-    "reversedLabel": "Cancelled: {reason}"
+    "reversedLabel": "Cancelled: {reason}",
+    "customPlan": "Own terms"
   },
   "setup": {
     "stepOf": "Step {step} of {total}",
@@ -514,7 +535,7 @@
     "addShift": "Add shift",
     "shiftTimeError": "\"To\" must be after \"From\"",
     "plansTitle": "What are your fees?",
-    "plansHint": "Monthly and longer plans for each shift.",
+    "plansHint": "For each shift, or shifts together (e.g. Morning + Evening): how long, and the price. One plan can include more than one shift.",
     "planName": "Plan name",
     "planShift": "Shift",
     "planMonths": "Months",
@@ -560,7 +581,15 @@
     "lostTitle": "{count, plural, one {1 student's seat will be removed by this change} other {# students' seats will be removed by this change}}",
     "lostBody": "After saving, the Seats screen will list these students at the top — give each one a new seat there. Their plan and fees won't change.",
     "lostConfirm": "Understood, save",
-    "lostBack": "Wait, let me fix the layout"
+    "lostBack": "Wait, let me fix the layout",
+    "planShifts": "Which shifts?",
+    "planShiftsHint": "You can pick more than one, e.g. one Morning + Evening plan.",
+    "planLength": "How many",
+    "planUnit": "Months or days",
+    "unitMonths": "Months",
+    "unitDays": "Days",
+    "planNeedsShift": "Pick at least one shift for every plan",
+    "planNameAutoDays": "{shift} {days} days"
   },
   "join": {
     "title": "Fill in your details",

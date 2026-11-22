@@ -4,7 +4,10 @@
  * mirrors it so the UI only ever offers seats that will be accepted.
  */
 
-export type Booking = { startMin: number; endMin: number; startDate: string; endDate: string };
+import { blocksMinutes, blocksOverlap, type Block } from "./blocks";
+
+/** Hours booked each day (one or more blocks, e.g. Morning + Evening) for a date range. */
+export type Booking = { blocks: Block[]; startDate: string; endDate: string };
 export type SeatInfo = {
   id: string;
   label: string;
@@ -25,22 +28,17 @@ export function datesOverlap(aStart: string, aEnd: string, bStart: string, bEnd:
   return aStart <= bEnd && bStart <= aEnd; // inclusive
 }
 
-export function isSeatFree(
-  seat: SeatInfo,
-  want: { startMin: number; endMin: number; startDate: string; endDate: string },
-): boolean {
+export function isSeatFree(seat: SeatInfo, want: Booking): boolean {
   if (!seat.isActive) return false;
   return !seat.bookings.some(
-    (b) =>
-      rangesOverlap(b.startMin, b.endMin, want.startMin, want.endMin) &&
-      datesOverlap(b.startDate, b.endDate, want.startDate, want.endDate),
+    (b) => blocksOverlap(b.blocks, want.blocks) && datesOverlap(b.startDate, b.endDate, want.startDate, want.endDate),
   );
 }
 
 export type SuggestInput = {
   seats: SeatInfo[];
   zones: ZoneInfo[];
-  want: { startMin: number; endMin: number; startDate: string; endDate: string };
+  want: Booking;
   gender?: "male" | "female" | "other" | null;
   previousSeatId?: string | null;
   nearSeatId?: string | null;
@@ -61,7 +59,7 @@ export type SuggestInput = {
 export function suggestSeats(input: SuggestInput): SeatInfo[] {
   const girlsOnly = new Set(input.zones.filter((z) => z.girlsOnly).map((z) => z.id));
   const near = input.nearSeatId ? input.seats.find((s) => s.id === input.nearSeatId) : undefined;
-  const fullDay = input.want.endMin - input.want.startMin >= 10 * 60;
+  const fullDay = blocksMinutes(input.want.blocks) >= 10 * 60;
   const collator = new Intl.Collator("en", { numeric: true });
 
   const candidates = input.seats.filter(

@@ -293,14 +293,14 @@ isOneToOne: false
                   ]
                 },"plans": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"duration_days": number | null,"duration_months": number | null,"id": string,"is_active": boolean,"library_id": string,"name": string,"price_paise": number,"shift_id": string,"sort_order": number,"updated_at": string
+                    "created_at": string,"created_by": string | null,"duration_days": number | null,"duration_months": number | null,"id": string,"is_active": boolean,"library_id": string,"name": string,"price_paise": number,"shift_id": string | null,"shift_ids": (string)[],"sort_order": number,"time_blocks": unknown,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"id"?: string,"is_active"?: boolean,"library_id": string,"name": string,"price_paise": number,"shift_id": string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"id"?: string,"is_active"?: boolean,"library_id": string,"name": string,"price_paise": number,"shift_id"?: string | null,"shift_ids"?: (string)[],"sort_order"?: number,"time_blocks"?: unknown,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"id"?: string,"is_active"?: boolean,"library_id"?: string,"name"?: string,"price_paise"?: number,"shift_id"?: string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"id"?: string,"is_active"?: boolean,"library_id"?: string,"name"?: string,"price_paise"?: number,"shift_id"?: string | null,"shift_ids"?: (string)[],"sort_order"?: number,"time_blocks"?: unknown,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -483,14 +483,14 @@ isOneToOne: false
                   ]
                 },"subscriptions": {
                   Row: {
-                    "active_dates": unknown,"auto_renew": boolean,"billing_day": number,"cancelled_at": string | null,"client_op_id": string | null,"created_at": string,"created_by": string | null,"discount_paise": number,"discount_reason": string | null,"end_date": string,"id": string,"library_id": string,"plan_id": string,"price_paise": number,"renewed_from_id": string | null,"seat_id": string | null,"shift_id": string,"shift_minutes": unknown,"start_date": string,"status": Database["public"]['Enums']["subscription_status"],"student_id": string,"updated_at": string
+                    "active_dates": unknown,"auto_renew": boolean,"billing_day": number,"cancelled_at": string | null,"client_op_id": string | null,"created_at": string,"created_by": string | null,"discount_paise": number,"discount_reason": string | null,"duration_days": number | null,"duration_months": number | null,"end_date": string,"id": string,"is_custom": boolean,"library_id": string,"plan_id": string | null,"price_paise": number,"renewed_from_id": string | null,"seat_id": string | null,"shift_id": string | null,"shift_ids": (string)[],"shift_minutes": unknown,"start_date": string,"status": Database["public"]['Enums']["subscription_status"],"student_id": string,"time_blocks": unknown,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_dates"?: never,"auto_renew"?: boolean,"billing_day": number,"cancelled_at"?: string | null,"client_op_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount_paise"?: number,"discount_reason"?: string | null,"end_date": string,"id"?: string,"library_id": string,"plan_id": string,"price_paise": number,"renewed_from_id"?: string | null,"seat_id"?: string | null,"shift_id": string,"shift_minutes": unknown,"start_date": string,"status"?: Database["public"]['Enums']["subscription_status"],"student_id": string,"updated_at"?: string
+                    "active_dates"?: never,"auto_renew"?: boolean,"billing_day": number,"cancelled_at"?: string | null,"client_op_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount_paise"?: number,"discount_reason"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"end_date": string,"id"?: string,"is_custom"?: boolean,"library_id": string,"plan_id"?: string | null,"price_paise": number,"renewed_from_id"?: string | null,"seat_id"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"shift_minutes": unknown,"start_date": string,"status"?: Database["public"]['Enums']["subscription_status"],"student_id": string,"time_blocks"?: unknown,"updated_at"?: string
                   }
                   Update: {
-                    "active_dates"?: never,"auto_renew"?: boolean,"billing_day"?: number,"cancelled_at"?: string | null,"client_op_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount_paise"?: number,"discount_reason"?: string | null,"end_date"?: string,"id"?: string,"library_id"?: string,"plan_id"?: string,"price_paise"?: number,"renewed_from_id"?: string | null,"seat_id"?: string | null,"shift_id"?: string,"shift_minutes"?: unknown,"start_date"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"student_id"?: string,"updated_at"?: string
+                    "active_dates"?: never,"auto_renew"?: boolean,"billing_day"?: number,"cancelled_at"?: string | null,"client_op_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"discount_paise"?: number,"discount_reason"?: string | null,"duration_days"?: number | null,"duration_months"?: number | null,"end_date"?: string,"id"?: string,"is_custom"?: boolean,"library_id"?: string,"plan_id"?: string | null,"price_paise"?: number,"renewed_from_id"?: string | null,"seat_id"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"shift_minutes"?: unknown,"start_date"?: string,"status"?: Database["public"]['Enums']["subscription_status"],"student_id"?: string,"time_blocks"?: unknown,"updated_at"?: string
                   }
                   Relationships: [
                     {

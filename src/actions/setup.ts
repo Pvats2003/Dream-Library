@@ -111,8 +111,9 @@ const plansSchema = z
     z.object({
       id: z.uuid().nullable(),
       name: z.string().trim().min(1).max(60),
-      shiftId: z.uuid(),
-      months: z.number().int().min(1).max(24),
+      shiftIds: z.array(z.uuid()).min(1).max(8),
+      months: z.number().int().min(1).max(24).nullable(),
+      days: z.number().int().min(1).max(366).nullable(),
       pricePaise: z.number().int().min(0).max(10_000_000),
     }),
   )
@@ -137,7 +138,18 @@ export async function savePlans(plans: z.input<typeof plansSchema>): Promise<Set
     }
   }
   for (const [i, p] of v.data.entries()) {
-    const row = { library_id: lib, name: p.name, shift_id: p.shiftId, duration_months: p.months, duration_days: null, price_paise: p.pricePaise, sort_order: i + 1, is_active: true };
+    if ((p.months === null) === (p.days === null)) return { ok: false, error: "invalid" };
+    // time_blocks is filled in by the database from the chosen shifts.
+    const row = {
+      library_id: lib,
+      name: p.name,
+      shift_ids: p.shiftIds,
+      duration_months: p.months,
+      duration_days: p.days,
+      price_paise: p.pricePaise,
+      sort_order: i + 1,
+      is_active: true,
+    };
     const { error } = p.id ? await supabase.from("plans").update(row).eq("id", p.id) : await supabase.from("plans").insert(row);
     if (error) {
       console.error("save plan", error);

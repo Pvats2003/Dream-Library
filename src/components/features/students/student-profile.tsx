@@ -217,7 +217,7 @@ export function StudentProfileView({
         {current ? (
           <>
             <p className="mt-1 text-lg font-semibold">
-              {current.planName}
+              {current.isCustom || !current.planName ? t("customPlan") : current.planName}
               <span className="font-normal text-text-2">
                 {" "}
                 ·{" "}
@@ -227,9 +227,8 @@ export function StudentProfileView({
               </span>
             </p>
             <p className="text-sm text-text-2 tabular">
-              {current.shiftName} ·{" "}
-              {formatMinutesShort(current.startMin, locale)} –{" "}
-              {formatMinutesShort(current.endMin, locale)}
+              {current.shiftName ? `${current.shiftName} · ` : ""}
+              {current.blocks.map(([a, b]) => `${formatMinutesShort(a, locale)} – ${formatMinutesShort(b, locale)}`).join(", ")}
             </p>
             <p className="mt-2 text-base">
               {formatDay(current.startDate, locale)} –{" "}

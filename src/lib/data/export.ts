@@ -1,6 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { blocksLabel, parseBlocks } from "@/lib/blocks";
 import { formatMobile } from "@/lib/phone";
 import { localDateTime, rupees, type Sheet, type SheetKey, type Value } from "@/lib/export";
 
@@ -15,11 +16,6 @@ async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: T
     out.push(...(data ?? []));
     if (!data || data.length < 1000) return out;
   }
-}
-
-function range(r: unknown): [number, number] | null {
-  const m = /^[[(](\d+),(\d+)[)\]]$/.exec(String(r ?? ""));
-  return m ? [Number(m[1]), Number(m[2])] : null;
 }
 
 function hhmm(min: number) {
@@ -50,7 +46,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
       ? all((a, b) =>
           supabase
             .from("subscriptions")
-            .select("id, student_id, plan_id, seat_id, shift_id, shift_minutes, start_date, end_date, price_paise, discount_paise, discount_reason, status")
+            .select("id, student_id, plan_id, seat_id, shift_ids, time_blocks, start_date, end_date, price_paise, discount_paise, discount_reason, status")
             .eq("library_id", libraryId)
             .order("start_date")
             .range(a, b),
@@ -83,7 +79,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
       : Promise.resolve([]),
     all((a, b) => supabase.from("seats").select("id, label, zone_id, is_active").eq("library_id", libraryId).order("label").range(a, b)),
     supabase.from("zones").select("id, name").eq("library_id", libraryId),
-    supabase.from("shifts").select("id, name").eq("library_id", libraryId),
+    supabase.from("shifts").select("id, name, start_min").eq("library_id", libraryId),
     supabase.from("plans").select("id, name").eq("library_id", libraryId),
     supabase.from("memberships").select("user_id, display_name").eq("library_id", libraryId),
   ]);
@@ -92,7 +88,10 @@ export async function buildExport(libraryId: string, timezone: string, today: st
   const student = new Map(students.map((s) => [s.id, s]));
   const seat = new Map(seats.map((s) => [s.id, s]));
   const zone = new Map(zones.data!.map((z) => [z.id, z.name]));
-  const shift = new Map(shifts.data!.map((s) => [s.id, s.name]));
+  const shiftList = shifts.data!.map((s) => ({ id: s.id, name: s.name, startMin: s.start_min }));
+  // "Morning + Evening", or the owner's own hours ("07:00–11:00").
+  const timeName = (ids: string[], raw: unknown) => blocksLabel(ids, parseBlocks(raw), shiftList, hhmm) || null;
+  const hours = (raw: unknown) => parseBlocks(raw).map(([a, b]) => `${hhmm(a)}–${hhmm(b)}`).join(", ") || null;
   const plan = new Map(plans.data!.map((p) => [p.id, p.name]));
   const member = new Map(members.data!.map((m) => [m.user_id, m.display_name]));
   const who = (id: string) => student.get(id)?.name ?? "";
@@ -141,7 +140,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
           label("gender", s.gender),
           s.exam_target,
           c?.seat_id ? (seat.get(c.seat_id)?.label ?? null) : null,
-          c ? (shift.get(c.shift_id) ?? null) : null,
+          c ? timeName(c.shift_ids, c.time_blocks) : null,
           c?.end_date ?? null,
           s.joined_on,
           label("studentStatus", s.status),
@@ -172,13 +171,12 @@ export async function buildExport(libraryId: string, timezone: string, today: st
         { header: t("col.status"), type: "text" },
       ],
       rows: subs.map((s): Value[] => {
-        const r = range(s.shift_minutes);
         return [
           who(s.student_id),
           phone(s.student_id),
           s.plan_id ? (plan.get(s.plan_id) ?? null) : null,
-          shift.get(s.shift_id) ?? null,
-          r ? `${hhmm(r[0])}–${hhmm(r[1])}` : null,
+          timeName(s.shift_ids, s.time_blocks),
+          hours(s.time_blocks),
           s.seat_id ? (seat.get(s.seat_id)?.label ?? null) : null,
           s.start_date,
           s.end_date,

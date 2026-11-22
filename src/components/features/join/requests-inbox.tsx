@@ -220,7 +220,7 @@ function ConfirmSheet({
   const [name, setName] = useState(request?.name ?? "");
   const [digits, setDigits] = useState(request?.phone.replace(/^\+91/, "") ?? "");
   const [gender, setGender] = useState(request?.gender ?? null);
-  const [planId, setPlanId] = useState<string>(proposal?.planId ?? defaultPlanFor(data.plans[0]?.shiftId ?? null, data.plans)?.id ?? data.plans[0]?.id ?? "");
+  const [planId, setPlanId] = useState<string>(proposal?.planId ?? defaultPlanFor(data.plans[0]?.shiftIds[0] ?? null, data.plans)?.id ?? data.plans[0]?.id ?? "");
   const [startDate, setStartDate] = useState(proposal?.startDate ?? request?.lastPaidOn ?? data.today);
   const [seatId, setSeatId] = useState<string>(proposal?.seatId ?? "");
   const [fees, setFees] = useState<"paid" | "some" | "none">("paid");
@@ -229,13 +229,12 @@ function ConfirmSheet({
   const [busy, start] = useTransition();
 
   const plan = data.plans.find((p) => p.id === planId);
-  const shift = data.shifts.find((s) => s.id === plan?.shiftId);
   const period = plan && startDate ? periodFor(plan, startDate) : null;
   const ended = period ? period.end < data.today : false;
   const freeSeats = useMemo(() => {
-    if (!shift || !period) return [];
-    return data.seats.filter((s) => isSeatFree(s, { startMin: shift.startMin, endMin: shift.endMin, startDate: period.start, endDate: period.end }));
-  }, [data.seats, shift, period]);
+    if (!plan || !period) return [];
+    return data.seats.filter((s) => isSeatFree(s, { blocks: plan.blocks, startDate: period.start, endDate: period.end }));
+  }, [data.seats, plan, period]);
   const zoneName = (id: string | null) => data.zones.find((z) => z.id === id)?.name ?? "";
   const pendingPaise = fees === "paid" ? 0 : fees === "none" ? (plan?.pricePaise ?? 0) : (pending ?? 0);
 

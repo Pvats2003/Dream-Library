@@ -1,13 +1,19 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addDays } from "@/lib/dates";
+import { blocksMinutes, blocksSpan, parseBlocks, type Block } from "@/lib/blocks";
 
 export type SeatOccupant = {
   subscriptionId: string;
   studentId: string;
   studentName: string;
   phone: string;
-  shiftId: string;
+  shiftId: string | null;
+  /** All shifts in the plan (Morning + Evening = two). Empty for the owner's own hours. */
+  shiftIds: string[];
+  /** Exact hours booked each day. */
+  blocks: Block[];
+  /** First start to last end (for display only). */
   startMin: number;
   endMin: number;
   endDate: string;
@@ -25,12 +31,6 @@ export type SeatView = {
 };
 export type ZoneView = { id: string | null; name: string; girlsOnly: boolean; seats: SeatView[] };
 
-function parseRange(r: string): [number, number] {
-  // Postgres int4range text, e.g. "[360,720)".
-  const m = /^[[(](\d+),(\d+)[)\]]$/.exec(r);
-  return m ? [Number(m[1]), Number(m[2])] : [0, 0];
-}
-
 export async function getSeatBoard(libraryId: string, onDate: string): Promise<ZoneView[]> {
   const supabase = await createClient();
   const [zones, seats, subs, dues] = await Promise.all([
@@ -38,7 +38,7 @@ export async function getSeatBoard(libraryId: string, onDate: string): Promise<Z
     supabase.from("seats").select("id, label, x, y, is_active, tags, zone_id").eq("library_id", libraryId),
     supabase
       .from("subscriptions")
-      .select("id, seat_id, shift_id, shift_minutes, end_date, status, student:students!inner(id, name, phone)")
+      .select("id, seat_id, shift_id, shift_ids, time_blocks, end_date, status, student:students!inner(id, name, phone)")
       .eq("library_id", libraryId)
       .in("status", ["active", "paused", "upcoming"])
       .lte("start_date", onDate)
@@ -56,7 +56,8 @@ export async function getSeatBoard(libraryId: string, onDate: string): Promise<Z
   const owing = new Set(dues.data!.map((d) => d.student_id));
   const bySeat = new Map<string, SeatOccupant[]>();
   for (const s of subs.data!) {
-    const [startMin, endMin] = parseRange(s.shift_minutes as unknown as string);
+    const blocks = parseBlocks(s.time_blocks);
+    const [startMin, endMin] = blocksSpan(blocks);
     const list = bySeat.get(s.seat_id!) ?? [];
     list.push({
       subscriptionId: s.id,
@@ -64,6 +65,8 @@ export async function getSeatBoard(libraryId: string, onDate: string): Promise<Z
       studentName: s.student.name,
       phone: s.student.phone,
       shiftId: s.shift_id,
+      shiftIds: s.shift_ids,
+      blocks,
       startMin,
       endMin,
       endDate: s.end_date,
@@ -113,7 +116,7 @@ export async function getSeatUsage(libraryId: string, today: string): Promise<Re
   const [subs, shifts] = await Promise.all([
     supabase
       .from("subscriptions")
-      .select("seat_id, shift_minutes, start_date, end_date")
+      .select("seat_id, time_blocks, start_date, end_date")
       .eq("library_id", libraryId)
       .neq("status", "cancelled")
       .not("seat_id", "is", null)
@@ -127,11 +130,11 @@ export async function getSeatUsage(libraryId: string, today: string): Promise<Re
   if (open <= 0) return {};
   const used: Record<string, number> = {};
   for (const s of subs.data) {
-    const [a, b] = parseRange(s.shift_minutes as unknown as string);
+    const minutes = blocksMinutes(parseBlocks(s.time_blocks));
     const start = s.start_date > from ? s.start_date : from;
     const end = s.end_date < today ? s.end_date : today;
     const days = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 86_400_000) + 1);
-    used[s.seat_id!] = (used[s.seat_id!] ?? 0) + (b - a) * days;
+    used[s.seat_id!] = (used[s.seat_id!] ?? 0) + minutes * days;
   }
   const total = open * 30;
   return Object.fromEntries(Object.entries(used).map(([k, v]) => [k, Math.min(100, Math.round((v / total) * 100))]));

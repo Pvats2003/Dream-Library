@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Camera, CircleCheck, IdCard, Loader2, MessageCircle, RefreshCw, Star, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, CircleCheck, IdCard, Loader2, MessageCircle, RefreshCw, SlidersHorizontal, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -27,6 +27,8 @@ import { formatINR } from "@/lib/money";
 import { formatMobile, normalizeIndianMobile, phoneDigits } from "@/lib/phone";
 import { isSeatFree, suggestSeats, type SeatInfo } from "@/lib/seats";
 import { fillTemplate } from "@/lib/templates";
+import { blocksLabel, mergeBlocks, shiftsToBlocks, type Block } from "@/lib/blocks";
+import { CustomTerms, type CustomDraft } from "./custom-terms";
 import { Keypad, useBigKeypad } from "@/components/ui/keypad";
 import { paymentFeedback } from "@/lib/client/feedback";
 import { SeatTile } from "@/components/features/seats/seat-tile";
@@ -63,6 +65,9 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
   const [photo, setPhoto] = useState<{ path: string | null; preview: string; uploading: boolean } | null>(null);
   const [idProof, setIdProof] = useState<{ path: string | null; uploading: boolean } | null>(null);
   const [planId, setPlanId] = useState<string | null>(null);
+  // The owner's own terms (any shifts/hours, length, price), or "same as last time" on renewal.
+  const [custom, setCustom] = useState<CustomDraft | null>(null);
+  const [samePrev, setSamePrev] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [seatId, setSeatId] = useState<string | null | undefined>(undefined); // undefined = not chosen, null = no seat
   const [showMap, setShowMap] = useState(false);
@@ -91,6 +96,8 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     setPhoto(null);
     setIdProof(null);
     setPlanId(null);
+    setCustom(null);
+    setSamePrev(false);
     setSeatId(undefined);
     setShowMap(false);
     setPayChoice("full");
@@ -114,7 +121,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
         setData(d);
         setStartDate((s) => s || d.today);
         if (prefill?.shiftId) {
-          const p = d.plans.find((x) => x.shiftId === prefill.shiftId);
+          const p = d.plans.find((x) => x.shiftIds.length === 1 && x.shiftIds[0] === prefill.shiftId);
           if (p) setPlanId((cur) => cur ?? p.id);
         }
         if (prefill?.seatId) setSeatId((cur) => (cur === undefined ? prefill.seatId : cur));
@@ -135,7 +142,45 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
   }, [open, prefill?.seatId, prefill?.shiftId, prefill?.phone]);
 
   const plan = data?.plans.find((p) => p.id === planId) ?? null;
-  const shift = plan ? data?.shifts.find((s) => s.id === plan.shiftId) : undefined;
+  const prevTerms = mode === "renew" ? (existing?.customTerms ?? null) : null;
+  const customValid =
+    custom !== null &&
+    custom.pricePaise !== null &&
+    (custom.shiftIds.length > 0 || (custom.own.length > 0 && custom.own.every(([a, b]) => a < b)));
+  // What is being booked, whichever way it was chosen.
+  const chosen = useMemo(() => {
+    if (!data) return null;
+    if (custom) {
+      if (!customValid) return null;
+      return {
+        blocks: custom.shiftIds.length ? shiftsToBlocks(custom.shiftIds, data.shifts) : mergeBlocks(custom.own),
+        shiftIds: custom.shiftIds,
+        duration: custom.unit === "months" ? { months: custom.count } : { days: custom.count },
+        pricePaise: custom.pricePaise ?? 0,
+        name: null as string | null,
+      };
+    }
+    if (samePrev && prevTerms) {
+      return {
+        blocks: prevTerms.blocks,
+        shiftIds: prevTerms.shiftIds,
+        duration: prevTerms.months ? { months: prevTerms.months } : { days: prevTerms.days ?? 30 },
+        pricePaise: prevTerms.pricePaise,
+        name: null as string | null,
+      };
+    }
+    if (plan) {
+      return {
+        blocks: plan.blocks,
+        shiftIds: plan.shiftIds,
+        duration: plan.months ? { months: plan.months } : { days: plan.days ?? 30 },
+        pricePaise: plan.pricePaise,
+        name: plan.name as string | null,
+      };
+    }
+    return null;
+  }, [data, custom, customValid, samePrev, prevTerms, plan]);
+  const chosenLabel = chosen && data ? (chosen.name ?? blocksLabel(chosen.shiftIds, chosen.blocks, data.shifts, (m) => formatMinutesShort(m, locale))) : "";
   // For renewals the server continues from the old end date; mirror that so
   // the seat check and dates on screen match what will be saved.
   const effectiveStart = useMemo(() => {
@@ -145,16 +190,13 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     return startDate;
   }, [mode, existing, data, startDate]);
   const effectivePeriod = useMemo(() => {
-    if (!plan || !effectiveStart) return null;
-    return planPeriod(effectiveStart, plan.months ? { months: plan.months } : { days: plan.days ?? 30 });
-  }, [plan, effectiveStart]);
+    if (!chosen || !effectiveStart) return null;
+    return planPeriod(effectiveStart, chosen.duration);
+  }, [chosen, effectiveStart]);
 
   const want = useMemo(
-    () =>
-      shift && effectivePeriod
-        ? { startMin: shift.startMin, endMin: shift.endMin, startDate: effectivePeriod.start, endDate: effectivePeriod.end }
-        : null,
-    [shift, effectivePeriod],
+    () => (chosen && chosen.blocks.length && effectivePeriod ? { blocks: chosen.blocks, startDate: effectivePeriod.start, endDate: effectivePeriod.end } : null),
+    [chosen, effectivePeriod],
   );
 
   // Bookings that belong to this same student don't block their own renewal.
@@ -177,7 +219,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     });
   }, [data, want, seatsForCheck, gender, existing]);
 
-  const feePaise = plan ? plan.pricePaise : 0;
+  const feePaise = chosen ? chosen.pricePaise : 0;
   const discount = discountOn ? Math.min(discountPaise ?? 0, feePaise) : 0;
   const due = feePaise - discount;
   const paying = payChoice === "full" ? due : payChoice === "part" ? (partPaise ?? 0) : 0;
@@ -218,7 +260,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
       return go("plan");
     }
     if (step === "plan") {
-      if (!plan) return;
+      if (!chosen) return;
       return go("seat");
     }
     if (step === "seat") {
@@ -233,13 +275,14 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     setMode("renew");
     setName(existing.name);
     setGender(existing.gender);
-    if (existing.planId && data?.plans.some((p) => p.id === existing.planId)) setPlanId(existing.planId);
+    if (existing.customTerms) setSamePrev(true);
+    else if (existing.planId && data?.plans.some((p) => p.id === existing.planId)) setPlanId(existing.planId);
     setDeposit("no");
     go("plan");
   }
 
   function submit() {
-    if (!data || !plan || !effectivePeriod) return;
+    if (!data || !chosen || !effectivePeriod) return;
     if (payChoice === "part") {
       if (!partPaise) return setError(t("amountRequired"));
       if (partPaise > due) return setError(t("amountTooHigh"));
@@ -256,7 +299,18 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
         examTarget: exam === "other" ? examOther.trim() || null : exam,
         photoPath: photo?.path ?? null,
         idProofPath: idProof?.path ?? null,
-        planId: plan.id,
+        planId: custom || samePrev ? null : (plan?.id ?? null),
+        terms:
+          custom && chosen
+            ? {
+                planId: planId,
+                shiftIds: custom.shiftIds,
+                blocks: custom.shiftIds.length ? [] : chosen.blocks,
+                months: custom.unit === "months" ? custom.count : null,
+                days: custom.unit === "days" ? custom.count : null,
+                pricePaise: custom.pricePaise ?? 0,
+              }
+            : null,
         startDate: effectiveStart,
         seatId: seatId ?? null,
         discountPaise: discount,
@@ -270,6 +324,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
           seatTaken: "errSeatTaken",
           phoneExists: "errPhoneExists",
           noDiscount: "errNoDiscount",
+          noCustom: "errNoCustom",
           overpayment: "errOverpayment",
           invalid: "errFailed",
           failed: "errFailed",
@@ -300,7 +355,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     pending ||
     !data ||
     (step === "phone" && (digits.length !== 10 || (existing !== null && existing.status !== "left" && phone === normalizeIndianMobile(digits)))) ||
-    (step === "plan" && !plan) ||
+    (step === "plan" && !chosen) ||
     (step === "details" && (photo?.uploading || idProof?.uploading));
 
   return (
@@ -499,9 +554,33 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
               <div>
                 <h3 className="mb-2 text-lg font-semibold">{t("planTitle")}</h3>
                 <div className="grid gap-2">
+                  {prevTerms ? (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={samePrev && !custom}
+                      onClick={() => {
+                        setSamePrev(true);
+                        setCustom(null);
+                        setSeatId(undefined);
+                      }}
+                      className={cn(
+                        "flex min-h-16 items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-left",
+                        samePrev && !custom ? "border-brand bg-brand-soft" : "border-border-strong bg-surface hover:bg-surface-2",
+                      )}
+                    >
+                      <span className="min-w-0">
+                        <span className={cn("block text-base font-semibold", samePrev && !custom && "text-brand-soft-fg")}>{t("samePrev")}</span>
+                        <span className="block text-sm text-text-2 tabular">
+                          {blocksLabel(prevTerms.shiftIds, prevTerms.blocks, data.shifts, (m) => formatMinutesShort(m, locale))} ·{" "}
+                          {prevTerms.months ? t("nMonths", { count: prevTerms.months }) : t("nDays", { count: prevTerms.days ?? 30 })}
+                        </span>
+                      </span>
+                      <span className="text-lg font-bold tabular">{formatINR(prevTerms.pricePaise)}</span>
+                    </button>
+                  ) : null}
                   {data.plans.map((p) => {
-                    const s = data.shifts.find((x) => x.id === p.shiftId);
-                    const active = p.id === planId;
+                    const active = p.id === planId && !custom && !samePrev;
                     return (
                       <button
                         key={p.id}
@@ -510,6 +589,8 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
                         aria-checked={active}
                         onClick={() => {
                           setPlanId(p.id);
+                          setCustom(null);
+                          setSamePrev(false);
                           setSeatId(prefill?.seatId && !existing ? prefill.seatId : undefined);
                         }}
                         className={cn(
@@ -519,17 +600,52 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
                       >
                         <span className="min-w-0">
                           <span className={cn("block text-base font-semibold", active && "text-brand-soft-fg")}>{p.name}</span>
-                          {s ? (
-                            <span className="block text-sm text-text-2 tabular">
-                              {formatMinutesShort(s.startMin, locale)} – {formatMinutesShort(s.endMin, locale)}
-                            </span>
-                          ) : null}
+                          <span className="block text-sm text-text-2 tabular">
+                            {blocksLabel(p.shiftIds, p.blocks, data.shifts, (m) => formatMinutesShort(m, locale))}
+                            {p.shiftIds.length > 0
+                              ? ` · ${p.blocks.map(([a, b]) => `${formatMinutesShort(a, locale)} – ${formatMinutesShort(b, locale)}`).join(", ")}`
+                              : ""}
+                          </span>
                         </span>
                         <span className="text-lg font-bold tabular">{formatINR(p.pricePaise)}</span>
                       </button>
                     );
                   })}
+                  {data.canDiscount ? (
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={custom !== null}
+                      onClick={() => {
+                        if (custom) return;
+                        const base = plan ?? data.plans[0];
+                        setCustom({
+                          shiftIds: prevTerms && samePrev ? prevTerms.shiftIds : (base?.shiftIds ?? []),
+                          own: prevTerms && samePrev && prevTerms.shiftIds.length === 0 ? prevTerms.blocks : [],
+                          unit: (samePrev && prevTerms ? !prevTerms.months : base && !base.months) ? "days" : "months",
+                          count: samePrev && prevTerms ? (prevTerms.months ?? prevTerms.days ?? 30) : (base?.months ?? base?.days ?? 1),
+                          pricePaise: samePrev && prevTerms ? prevTerms.pricePaise : (base?.pricePaise ?? null),
+                        });
+                        setSeatId(undefined);
+                      }}
+                      className={cn(
+                        "flex min-h-16 items-center gap-3 rounded-[14px] border border-dashed px-4 py-3 text-left",
+                        custom ? "border-brand bg-brand-soft" : "border-border-heavy bg-surface hover:bg-surface-2",
+                      )}
+                    >
+                      <SlidersHorizontal className={cn("size-5 shrink-0", custom ? "text-brand-soft-fg" : "text-text-2")} aria-hidden />
+                      <span className="min-w-0">
+                        <span className={cn("block text-base font-semibold", custom && "text-brand-soft-fg")}>{t("customTitle")}</span>
+                        <span className="block text-sm text-text-2">{t("customHint")}</span>
+                      </span>
+                    </button>
+                  ) : null}
                 </div>
+                {custom ? (
+                  <div className="mt-3">
+                    <CustomTerms value={custom} onChange={(v) => { setCustom(v); setSeatId(undefined); }} shifts={data.shifts} />
+                  </div>
+                ) : null}
               </div>
               {mode === "new" || !existing?.endDate || existing.endDate < addDays(data.today, -1) ? (
                 <div>
@@ -596,10 +712,10 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
             />
           ) : null}
 
-          {step === "pay" && plan ? (
+          {step === "pay" && chosen ? (
             <section className="space-y-5">
               <div className="flex items-baseline justify-between rounded-[14px] bg-surface-2 px-4 py-3">
-                <span className="text-base text-text-2">{t("feeFor", { plan: plan.name })}</span>
+                <span className="text-base text-text-2">{t("feeFor", { plan: chosenLabel })}</span>
                 <span className="text-2xl font-bold tabular">{formatINR(due)}</span>
               </div>
               <ChoiceGroup
@@ -680,7 +796,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
             </section>
           ) : null}
 
-          {step === "done" && result && plan ? (
+          {step === "done" && result ? (
             <DoneStep
               data={data}
               name={name}
@@ -798,7 +914,7 @@ function SeatStep({
 }: {
   data: AdmitData;
   seats: AdmitData["seats"];
-  want: { startMin: number; endMin: number; startDate: string; endDate: string };
+  want: { blocks: Block[]; startDate: string; endDate: string };
   gender: "male" | "female" | "other" | null;
   suggestions: SeatInfo[];
   seatId: string | null | undefined;

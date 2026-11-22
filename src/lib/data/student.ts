@@ -1,4 +1,5 @@
 import "server-only";
+import { parseBlocks } from "@/lib/blocks";
 import { createClient } from "@/lib/supabase/server";
 
 export type StudentProfile = {
@@ -19,9 +20,12 @@ export type StudentProfile = {
   plans: {
     id: string;
     planName: string;
+    /** "Morning + Evening"; empty when the owner set their own hours. */
     shiftName: string;
-    startMin: number;
-    endMin: number;
+    /** Exact hours each day. */
+    blocks: [number, number][];
+    /** Terms set by hand (price / length / hours), not a ready-made plan. */
+    isCustom: boolean;
     seatLabel: string | null;
     startDate: string;
     endDate: string;
@@ -55,18 +59,14 @@ export type StudentProfile = {
   activity: { id: number; action: string; entity: string; createdAt: string; before: unknown; after: unknown }[] | null;
 };
 
-function parseRange(r: unknown): [number, number] {
-  const m = /^[[(](\d+),(\d+)[)\]]$/.exec(String(r));
-  return m ? [Number(m[1]), Number(m[2])] : [0, 0];
-}
 
 export async function getStudentProfile(libraryId: string, id: string, canSeeHistory: boolean): Promise<StudentProfile | null> {
   const supabase = await createClient();
-  const [student, subs, invoices, deposits, attendance, activity] = await Promise.all([
+  const [student, subs, invoices, deposits, attendance, activity, shifts] = await Promise.all([
     supabase.from("students").select("*").eq("library_id", libraryId).eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase
       .from("subscriptions")
-      .select("id, start_date, end_date, status, price_paise, discount_paise, discount_reason, shift_minutes, subscription_pauses(to_date), plan:plans(name), shift:shifts(name), seat:seats(label)")
+      .select("id, start_date, end_date, status, price_paise, discount_paise, discount_reason, time_blocks, shift_ids, is_custom, subscription_pauses(to_date), plan:plans(name), seat:seats(label)")
       .eq("library_id", libraryId)
       .eq("student_id", id)
       .order("start_date", { ascending: false }),
@@ -87,6 +87,7 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
           .order("created_at", { ascending: false })
           .limit(40)
       : Promise.resolve({ data: null, error: null }),
+    supabase.from("shifts").select("id, name, start_min").eq("library_id", libraryId),
   ]);
   for (const r of [student, subs, invoices, deposits, attendance, activity]) if (r.error) throw r.error;
   const s = student.data;
@@ -120,13 +121,16 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
     photoUrl: urlFor(s.photo_path),
     idProofUrl: urlFor(s.id_proof_path),
     plans: subs.data!.map((p) => {
-      const [startMin, endMin] = parseRange(p.shift_minutes);
       return {
         id: p.id,
         planName: p.plan?.name ?? "",
-        shiftName: p.shift?.name ?? "",
-        startMin,
-        endMin,
+        shiftName: (shifts.data ?? [])
+          .filter((s) => p.shift_ids.includes(s.id))
+          .sort((a, b) => a.start_min - b.start_min)
+          .map((s) => s.name)
+          .join(" + "),
+        blocks: parseBlocks(p.time_blocks),
+        isCustom: p.is_custom,
         seatLabel: p.seat?.label ?? null,
         startDate: p.start_date,
         endDate: p.end_date,

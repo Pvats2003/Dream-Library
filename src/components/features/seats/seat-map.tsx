@@ -15,6 +15,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Sheet } from "@/components/ui/sheet";
 import { StatusPill } from "@/components/ui/status-pill";
 import { toast } from "@/components/ui/toast";
+import { blocksLabel, blocksOverlap, type Block } from "@/lib/blocks";
 import { cn } from "@/lib/cn";
 import { addDays, formatDay, formatMinutesShort, type AppLocale } from "@/lib/dates";
 import { phoneDigits } from "@/lib/phone";
@@ -27,7 +28,10 @@ export type MapOccupant = {
   studentId: string;
   studentName: string;
   phone: string;
-  shiftId: string;
+  shiftId: string | null;
+  shiftIds: string[];
+  /** Exact hours each day (Morning + Evening = two blocks). */
+  blocks: Block[];
   startMin: number;
   endMin: number;
   endDate: string;
@@ -41,11 +45,11 @@ const ALL = "all";
 /** Smallest tile width at each zoom step (px). Step 0 fits the screen. */
 const ZOOM = [30, 52, 68] as const;
 
-function overlaps(o: { startMin: number; endMin: number }, range: [number, number]) {
-  return o.startMin < range[1] && range[0] < o.endMin;
+function overlaps(o: { blocks: Block[] }, want: Block[]) {
+  return blocksOverlap(o.blocks, want);
 }
 
-function stateFor(seat: MapSeat, range: [number, number] | null, today: string): { state: SeatState; who: MapOccupant[] } {
+function stateFor(seat: MapSeat, range: Block[] | null, today: string): { state: SeatState; who: MapOccupant[] } {
   if (!seat.isActive) return { state: "inactive", who: [] };
   const who = range ? seat.occupants.filter((o) => overlaps(o, range)) : seat.occupants;
   if (who.length === 0) return { state: "free", who };
@@ -113,8 +117,10 @@ export function SeatMap({
   libraryId: string;
 }) {
   const t = useTranslations("seats");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const openAdmit = useAdmit();
+  const timeLabel = (o: MapOccupant) => blocksLabel(o.shiftIds, o.blocks, shifts, (m) => formatMinutesShort(m, locale));
   const live = useLiveSeats(libraryId);
   const [shiftId, setShiftId] = useState<string>(ALL);
   const [heat, setHeat] = useState(false);
@@ -128,12 +134,12 @@ export function SeatMap({
   const [, start] = useTransition();
   const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const range = useMemo<[number, number] | null>(() => {
-    if (moving) return [moving.occupant.startMin, moving.occupant.endMin];
+  const range = useMemo<Block[] | null>(() => {
+    if (moving) return moving.occupant.blocks;
     const s = shifts.find((x) => x.id === shiftId);
-    return s ? [s.startMin, s.endMin] : null;
+    return s ? [[s.startMin, s.endMin]] : null;
   }, [shiftId, shifts, moving]);
-  const rangeKey = range ? range.join("-") : ALL;
+  const rangeKey = range ? range.map((b) => b.join("-")).join("_") : ALL;
 
   // Seats removed in setup stay in the records (for history) but leave the map.
   // Anyone still booked on one is listed above the map to be given a new seat.
@@ -214,17 +220,17 @@ export function SeatMap({
       .filter((z) => !z.girlsOnly)
       .flatMap((z) => z.seats)
       .map((s) => {
-        taken.set(s.id, s.occupants.map((o) => [o.startMin, o.endMin]));
+        taken.set(s.id, s.occupants.flatMap((o) => o.blocks));
         return s;
       });
     let placed = 0;
     for (const { occupant } of stranded) {
-      const want: [number, number] = [occupant.startMin, occupant.endMin];
-      const seat = open.find((s) => !(taken.get(s.id) ?? []).some((r) => overlaps({ startMin: r[0], endMin: r[1] }, want)));
+      const want = occupant.blocks;
+      const seat = open.find((s) => !blocksOverlap(taken.get(s.id) ?? [], want));
       if (!seat) continue;
       const res = await moveSeat(occupant.subscriptionId, seat.id);
       if (!res.ok) continue;
-      taken.get(seat.id)!.push(want);
+      taken.get(seat.id)!.push(...want);
       placed += 1;
     }
     setAutoBusy(false);
@@ -247,7 +253,7 @@ export function SeatMap({
     <div>
       <Segmented
         label={t("shiftPicker")}
-        value={moving ? (moving.occupant.shiftId ?? ALL) : shiftId}
+        value={moving ? (moving.occupant.shiftIds.length === 1 ? moving.occupant.shiftIds[0] : ALL) : shiftId}
         onChange={(v) => !moving && setShiftId(v)}
         options={[{ value: ALL, label: t("allShifts") }, ...shifts.map((s) => ({ value: s.id, label: s.name }))]}
       />
@@ -329,7 +335,7 @@ export function SeatMap({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold">{occupant.studentName}</p>
                   <p className="truncate text-[15px] text-text-2">
-                    {t("strandedWas", { label: seat.label })} · {shifts.find((x) => x.id === occupant.shiftId)?.name ?? ""}
+                    {t("strandedWas", { label: seat.label })} · {timeLabel(occupant)}
                   </p>
                 </div>
                 <Button
@@ -531,10 +537,10 @@ function SeatSheet({
 
   // Part-day shifts with nobody in them on this seat.
   const freeShifts = seat?.isActive
-    ? shifts.filter((s) => !s.isFullDay && !seat.occupants.some((o) => overlaps(o, [s.startMin, s.endMin])))
+    ? shifts.filter((s) => !s.isFullDay && !seat.occupants.some((o) => overlaps(o, [[s.startMin, s.endMin]])))
     : [];
   const fullDayFree = seat?.isActive && seat.occupants.length === 0;
-  const shiftName = (o: MapOccupant) => shifts.find((s) => s.id === o.shiftId)?.name ?? "";
+  const shiftName = (o: MapOccupant) => blocksLabel(o.shiftIds, o.blocks, shifts, (m) => formatMinutesShort(m, locale));
 
   return (
     <Sheet
@@ -556,7 +562,8 @@ function SeatSheet({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-semibold">{o.studentName}</p>
                   <p className="text-sm text-text-2 tabular">
-                    {shiftName(o)} · {formatMinutesShort(o.startMin, locale)} – {formatMinutesShort(o.endMin, locale)}
+                    {shiftName(o)}
+                    {o.shiftIds.length > 0 ? ` · ${o.blocks.map(([a, b]) => `${formatMinutesShort(a, locale)} – ${formatMinutesShort(b, locale)}`).join(", ")}` : ""}
                   </p>
                 </div>
               </div>

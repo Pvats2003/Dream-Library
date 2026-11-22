@@ -1,6 +1,23 @@
 import { z } from "zod";
 import { phoneSchema } from "./auth";
 
+/**
+ * The owner's own terms for a plan period: any shifts (or own hours), any
+ * length, any price. Exactly one of months / days.
+ */
+export const termsSchema = z
+  .object({
+    planId: z.uuid().nullable(),
+    shiftIds: z.array(z.uuid()).max(8),
+    blocks: z.array(z.tuple([z.number().int().min(0).max(1439), z.number().int().min(1).max(1440)])).max(6),
+    months: z.number().int().min(1).max(24).nullable(),
+    days: z.number().int().min(1).max(366).nullable(),
+    pricePaise: z.number().int().min(0).max(100_000_00),
+  })
+  .refine((t) => (t.months === null) !== (t.days === null), { message: "duration" })
+  .refine((t) => t.shiftIds.length > 0 || (t.blocks.length > 0 && t.blocks.every(([a, b]) => a < b)), { message: "timing" });
+export type Terms = z.infer<typeof termsSchema>;
+
 /** Shared by the admit sheet (client) and the server action. */
 export const admitSchema = z
   .object({
@@ -13,7 +30,8 @@ export const admitSchema = z
     examTarget: z.string().trim().max(60).nullable(),
     photoPath: z.string().max(200).nullable(),
     idProofPath: z.string().max(200).nullable(),
-    planId: z.uuid(),
+    planId: z.uuid().nullable(),
+    terms: termsSchema.nullable().default(null),
     startDate: z.iso.date(),
     seatId: z.uuid().nullable(),
     discountPaise: z.number().int().min(0).default(0),
@@ -32,6 +50,7 @@ export const admitSchema = z
     message: "discountReasonRequired",
     path: ["discountReason"],
   })
-  .refine((v) => v.mode === "new" || v.studentId, { message: "studentRequired", path: ["studentId"] });
+  .refine((v) => v.mode === "new" || v.studentId, { message: "studentRequired", path: ["studentId"] })
+  .refine((v) => v.mode === "renew" || v.planId !== null || v.terms !== null, { message: "planRequired", path: ["planId"] });
 
 export type AdmitInput = z.input<typeof admitSchema>;

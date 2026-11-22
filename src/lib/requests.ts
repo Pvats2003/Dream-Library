@@ -19,7 +19,7 @@ export type JoinRequest = {
 
 export type Problem = "phoneExists" | "noShift" | "noPlan" | "noSeat" | "seatUnknown" | "seatTaken" | "noDate" | "planEnded";
 
-export type PlanLite = { id: string; shiftId: string; months: number | null; days: number | null; pricePaise: number };
+export type PlanLite = { id: string; shiftIds: string[]; blocks: [number, number][]; months: number | null; days: number | null; pricePaise: number };
 export type ShiftLite = { id: string; startMin: number; endMin: number };
 
 export type Proposal = {
@@ -33,7 +33,8 @@ export type Proposal = {
 /** The plan to suggest for a shift: its 1-month plan, else its first plan. */
 export function defaultPlanFor(shiftId: string | null, plans: PlanLite[]): PlanLite | null {
   if (!shiftId) return null;
-  const forShift = plans.filter((p) => p.shiftId === shiftId);
+  // Plans for exactly that one shift (not combos like Morning + Evening).
+  const forShift = plans.filter((p) => p.shiftIds.length === 1 && p.shiftIds[0] === shiftId);
   return forShift.find((p) => p.months === 1) ?? forShift[0] ?? null;
 }
 
@@ -58,14 +59,13 @@ export function analyzeRequest(
   if (period && period.end < ctx.today) problems.push("planEnded");
 
   let seatId: string | null = null;
-  const shift = ctx.shifts.find((s) => s.id === plan?.shiftId);
   if (!r.seatLabel) {
     problems.push("noSeat");
   } else {
     const label = r.seatLabel.trim().toUpperCase().replace(/[\s-]/g, "");
     const seat = ctx.seats.find((s) => s.label.toUpperCase().replace(/[\s-]/g, "") === label);
     if (!seat || !seat.isActive) problems.push("seatUnknown");
-    else if (shift && period && !isSeatFree(seat, { startMin: shift.startMin, endMin: shift.endMin, startDate: period.start, endDate: period.end })) {
+    else if (plan && period && !isSeatFree(seat, { blocks: plan.blocks, startDate: period.start, endDate: period.end })) {
       problems.push("seatTaken");
     } else seatId = seat.id;
   }

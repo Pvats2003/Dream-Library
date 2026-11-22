@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Check, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -10,9 +10,11 @@ import { Card } from "@/components/ui/card";
 import { MoneyInput } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { cn } from "@/lib/cn";
 import { Field, StepShell } from "./step-shell";
 
-export type PlanDraft = { id: string | null; key: string; name: string; shiftId: string; months: number; pricePaise: number | null };
+/** A ready-made plan: one or more shifts (e.g. Morning + Evening), a length in months or days, a price. */
+export type PlanDraft = { id: string | null; key: string; name: string; shiftIds: string[]; unit: "months" | "days"; count: number; pricePaise: number | null };
 
 export function PlansStep({ initial, shifts }: { initial: PlanDraft[]; shifts: { id: string; name: string }[] }) {
   const t = useTranslations("setup");
@@ -21,13 +23,27 @@ export function PlansStep({ initial, shifts }: { initial: PlanDraft[]; shifts: {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const update = (key: string, patch: Partial<PlanDraft>) => setPlans((p) => p.map((x) => (x.key === key ? { ...x, ...patch } : x)));
-  const shiftName = (id: string) => shifts.find((s) => s.id === id)?.name ?? "";
+  const shiftNames = (ids: string[]) =>
+    shifts
+      .filter((s) => ids.includes(s.id))
+      .map((s) => s.name)
+      .join(" + ");
+  const autoName = (p: PlanDraft) =>
+    p.unit === "months" ? t("planNameAuto", { shift: shiftNames(p.shiftIds), months: p.count }) : t("planNameAutoDays", { shift: shiftNames(p.shiftIds), days: p.count });
 
   function save() {
     setError(null);
+    if (plans.some((p) => p.shiftIds.length === 0)) return setError(t("planNeedsShift"));
     start(async () => {
       const res = await savePlans(
-        plans.map((p) => ({ id: p.id, name: p.name.trim() || t("planNameAuto", { shift: shiftName(p.shiftId), months: p.months }), shiftId: p.shiftId, months: p.months, pricePaise: p.pricePaise ?? 0 })),
+        plans.map((p) => ({
+          id: p.id,
+          name: p.name.trim() || autoName(p),
+          shiftIds: p.shiftIds,
+          months: p.unit === "months" ? p.count : null,
+          days: p.unit === "days" ? p.count : null,
+          pricePaise: p.pricePaise ?? 0,
+        })),
       );
       if (!res.ok) return setError(t("errFailed"));
       if (res.warning) toast(t("errInUse"));
@@ -44,38 +60,58 @@ export function PlansStep({ initial, shifts }: { initial: PlanDraft[]; shifts: {
               <Input
                 id={`pn-${p.key}`}
                 className="h-12 text-base"
-                placeholder={t("planNameAuto", { shift: shiftName(p.shiftId), months: p.months })}
+                placeholder={autoName(p)}
                 value={p.name}
                 onChange={(e) => update(p.key, { name: e.target.value })}
               />
             </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={t("planShift")} htmlFor={`ps-${p.key}`}>
-                <select
-                  id={`ps-${p.key}`}
-                  value={p.shiftId}
-                  onChange={(e) => update(p.key, { shiftId: e.target.value })}
-                  className="h-12 w-full rounded-[12px] border border-border-strong bg-surface px-3 text-base"
-                >
-                  {shifts.map((s) => (
-                    <option key={s.id} value={s.id}>
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold text-text-2">{t("planShifts")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {shifts.map((s) => {
+                  const on = p.shiftIds.includes(s.id);
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => update(p.key, { shiftIds: on ? p.shiftIds.filter((x) => x !== s.id) : [...p.shiftIds, s.id] })}
+                      className={cn(
+                        "flex h-12 items-center gap-2 rounded-[12px] border px-3 text-[15px] font-semibold",
+                        on ? "border-brand bg-brand-soft text-brand-soft-fg" : "border-border-strong bg-surface text-text-2",
+                      )}
+                    >
+                      <span className={cn("grid size-5 place-items-center rounded-[6px] border-2", on ? "border-brand bg-brand text-brand-fg" : "border-border-input")} aria-hidden>
+                        {on ? <Check className="size-3.5" strokeWidth={3} /> : null}
+                      </span>
                       {s.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label={t("planMonths")} htmlFor={`pm-${p.key}`}>
-                <select
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t("planLength")} htmlFor={`pm-${p.key}`}>
+                <input
                   id={`pm-${p.key}`}
-                  value={p.months}
-                  onChange={(e) => update(p.key, { months: Number(e.target.value) })}
-                  className="h-12 w-full rounded-[12px] border border-border-strong bg-surface px-3 text-base"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={p.unit === "months" ? 24 : 366}
+                  value={p.count}
+                  onChange={(e) => update(p.key, { count: Math.max(1, Math.min(p.unit === "months" ? 24 : 366, Number(e.target.value) || 1)) })}
+                  className="h-12 w-full rounded-[12px] border border-border-input bg-surface px-3 text-base tabular"
+                />
+              </Field>
+              <Field label={t("planUnit")} htmlFor={`pu-${p.key}`}>
+                <select
+                  id={`pu-${p.key}`}
+                  value={p.unit}
+                  onChange={(e) => update(p.key, { unit: e.target.value as PlanDraft["unit"] })}
+                  className="h-12 w-full rounded-[12px] border border-border-input bg-surface px-3 text-base"
                 >
-                  {[1, 2, 3, 6, 12].map((n) => (
-                    <option key={n} value={n}>
-                      {t("monthsN", { n })}
-                    </option>
-                  ))}
+                  <option value="months">{t("unitMonths")}</option>
+                  <option value="days">{t("unitDays")}</option>
                 </select>
               </Field>
             </div>
@@ -94,7 +130,7 @@ export function PlansStep({ initial, shifts }: { initial: PlanDraft[]; shifts: {
           <Button
             variant="secondary"
             block
-            onClick={() => setPlans((x) => [...x, { id: null, key: crypto.randomUUID(), name: "", shiftId: shifts[0].id, months: 1, pricePaise: null }])}
+            onClick={() => setPlans((x) => [...x, { id: null, key: crypto.randomUUID(), name: "", shiftIds: [shifts[0].id], unit: "months", count: 1, pricePaise: null }])}
           >
             <Plus aria-hidden />
             {t("addPlan")}

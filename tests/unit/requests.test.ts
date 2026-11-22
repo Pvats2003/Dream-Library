@@ -4,8 +4,8 @@ import type { SeatInfo } from "@/lib/seats";
 
 const today = "2026-11-21";
 const plans = [
-  { id: "pm", shiftId: "morning", months: 1, days: null, pricePaise: 60000 },
-  { id: "pmq", shiftId: "morning", months: 3, days: null, pricePaise: 165000 },
+  { id: "pm", shiftIds: ["morning"], blocks: [[360, 720]] as [number, number][], months: 1, days: null, pricePaise: 60000 },
+  { id: "pmq", shiftIds: ["morning"], blocks: [[360, 720]] as [number, number][], months: 3, days: null, pricePaise: 165000 },
 ];
 const shifts = [{ id: "morning", startMin: 360, endMin: 720 }];
 const seat = (label: string, extra: Partial<SeatInfo> = {}): SeatInfo => ({
@@ -28,7 +28,7 @@ describe("analyzeRequest", () => {
 
   it("flags a seat that does not exist or is taken", () => {
     expect(analyzeRequest({ ...base, seatLabel: "Z9" }, ctx()).problems).toContain("seatUnknown");
-    const busy = seat("A1", { bookings: [{ startMin: 360, endMin: 720, startDate: "2026-11-01", endDate: "2026-11-30" }] });
+    const busy = seat("A1", { bookings: [{ blocks: [[360, 720]], startDate: "2026-11-01", endDate: "2026-11-30" }] });
     expect(analyzeRequest(base, ctx({ seats: [busy] })).problems).toContain("seatTaken");
   });
 

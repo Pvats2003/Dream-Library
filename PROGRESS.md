@@ -213,3 +213,14 @@ Problem seen on the live library: after changing the layout, 23 students were st
 - Setup warns before saving a layout that removes seats students sit on (lists the seats and count; "समझ गया, सेव करें" / "रुकें").
 - Setup wording: "कितनी कतारें? (आगे से पीछे)" and "हर कतार में कितनी सीटें? (बाएँ से दाएँ)".
 - Checked by recreating the live layout locally: 23 students placed in one tap; 136 unit + 46 e2e tests pass.
+
+## Flexible plans: any shifts together, own hours, any length and fee — 2026-11-22
+
+Problem: a student taking Morning + Evening (but not the afternoon) couldn't be booked — every plan was one shift, and the seat-clash rule only understood one block of time.
+
+- **Database (migration 0008, applied locally and on hosted):** subscriptions and plans now store exact hours as several blocks (`time_blocks`, a multirange) plus the shifts used (`shift_ids`). The no-double-booking rule checks the exact blocks, so Morning + Evening leaves the afternoon on that seat free for someone else. `shift_minutes` stays as the overall span for older readers.
+- **Owner's own terms** when admitting or renewing ("अपनी मर्ज़ी से तय करें"): any mix of shifts or own hours (up to 3 time slots), length in months or days, any total fee. Allowed only for people who may give discounts (owner always); desk staff use ready-made plans (database refuses otherwise).
+- **Renewals keep the deal:** a custom deal renews with the same hours/length/fee ("पिछली बार जैसा"); a ready-made plan renews at the plan's current price. Nightly auto-renew does the same.
+- **Setup → plans:** a ready-made plan can include several shifts (e.g. "Morning + Evening ₹1,000") and run for months or days.
+- Shown everywhere as "Morning + Evening" (seat sheet, student list, profile, receipt, Excel export); own hours as "7 am – 11 am".
+- Tests: 19 new database tests (combos, afternoon stays free, clashes refused, own hours, bad input, permissions, renewals), 5 new unit tests, 2 new e2e (owner books Morning + Night for 45 days at ₹1,500; desk can't). Totals: 141 unit, 119 database, 50 e2e — all pass.

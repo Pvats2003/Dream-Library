@@ -8,10 +8,7 @@ import { requireLibrary } from "@/lib/session";
 import { DEFAULT_TEMPLATES } from "@/lib/templates";
 import { createClient } from "@/lib/supabase/server";
 
-function parseRange(r: unknown): [number, number] {
-  const m = /^[[(](\d+),(\d+)[)\]]$/.exec(String(r));
-  return m ? [Number(m[1]), Number(m[2])] : [0, 0];
-}
+import { parseBlocks, type Block } from "@/lib/blocks";
 
 export type AdmitData = {
   libraryId: string;
@@ -21,7 +18,7 @@ export type AdmitData = {
   depositPaise: number;
   upiId: string | null;
   welcome: { hi: string; en: string };
-  plans: { id: string; name: string; shiftId: string; months: number | null; days: number | null; pricePaise: number }[];
+  plans: { id: string; name: string; shiftIds: string[]; blocks: Block[]; months: number | null; days: number | null; pricePaise: number }[];
   shifts: { id: string; name: string; startMin: number; endMin: number; isFullDay: boolean }[];
   zones: { id: string; name: string; girlsOnly: boolean }[];
   seats: {
@@ -32,7 +29,7 @@ export type AdmitData = {
     y: number;
     isActive: boolean;
     tags: string[];
-    bookings: { startMin: number; endMin: number; startDate: string; endDate: string; studentId: string }[];
+    bookings: { blocks: Block[]; startDate: string; endDate: string; studentId: string }[];
   }[];
 };
 
@@ -44,13 +41,13 @@ export async function getAdmitData(): Promise<AdmitData> {
   const supabase = await createClient();
   const [library, plans, shifts, zones, seats, subs] = await Promise.all([
     supabase.from("libraries").select("settings, upi_id, message_templates(key, locale, body)").eq("id", lib).eq("message_templates.key", "welcome").single(),
-    supabase.from("plans").select("id, name, shift_id, duration_months, duration_days, price_paise").eq("library_id", lib).eq("is_active", true).order("sort_order"),
+    supabase.from("plans").select("id, name, shift_ids, time_blocks, duration_months, duration_days, price_paise").eq("library_id", lib).eq("is_active", true).order("sort_order"),
     supabase.from("shifts").select("id, name, start_min, end_min, is_full_day").eq("library_id", lib).eq("is_active", true).order("sort_order"),
     supabase.from("zones").select("id, name, attributes").eq("library_id", lib).order("sort_order"),
     supabase.from("seats").select("id, label, zone_id, x, y, is_active, tags").eq("library_id", lib),
     supabase
       .from("subscriptions")
-      .select("seat_id, student_id, shift_minutes, start_date, end_date")
+      .select("seat_id, student_id, time_blocks, start_date, end_date")
       .eq("library_id", lib)
       .in("status", ["upcoming", "active", "paused"])
       .gte("end_date", today)
@@ -60,9 +57,8 @@ export async function getAdmitData(): Promise<AdmitData> {
 
   const bookings = new Map<string, AdmitData["seats"][number]["bookings"]>();
   for (const s of subs.data!) {
-    const [startMin, endMin] = parseRange(s.shift_minutes);
     const list = bookings.get(s.seat_id!) ?? [];
-    list.push({ startMin, endMin, startDate: s.start_date, endDate: s.end_date, studentId: s.student_id });
+    list.push({ blocks: parseBlocks(s.time_blocks), startDate: s.start_date, endDate: s.end_date, studentId: s.student_id });
     bookings.set(s.seat_id!, list);
   }
   const settings = (library.data!.settings ?? {}) as { deposit_paise?: number };
@@ -83,7 +79,8 @@ export async function getAdmitData(): Promise<AdmitData> {
     plans: plans.data!.map((p) => ({
       id: p.id,
       name: p.name,
-      shiftId: p.shift_id,
+      shiftIds: p.shift_ids,
+      blocks: parseBlocks(p.time_blocks),
       months: p.duration_months,
       days: p.duration_days,
       pricePaise: p.price_paise,
@@ -113,6 +110,8 @@ export type ExistingStudent = {
   seatLabel: string | null;
   planId: string | null;
   endDate: string | null;
+  /** The last period's terms, when the owner had set them by hand (renewal keeps them). */
+  customTerms: { shiftIds: string[]; blocks: Block[]; months: number | null; days: number | null; pricePaise: number } | null;
 };
 
 /** Step 1 of admit: is this number already a student here? */
@@ -131,7 +130,7 @@ export async function lookupStudent(rawPhone: string): Promise<{ ok: false } | {
   if (!s) return { ok: true, phone: parsed.data, existing: null };
   const { data: sub } = await supabase
     .from("subscriptions")
-    .select("plan_id, seat_id, end_date, seat:seats(label)")
+    .select("plan_id, seat_id, start_date, end_date, is_custom, shift_ids, time_blocks, duration_months, duration_days, price_paise, seat:seats(label)")
     .eq("student_id", s.id)
     .neq("status", "cancelled")
     .order("end_date", { ascending: false })
@@ -150,11 +149,21 @@ export async function lookupStudent(rawPhone: string): Promise<{ ok: false } | {
       seatLabel: sub?.seat?.label ?? null,
       planId: sub?.plan_id ?? null,
       endDate: sub?.end_date ?? null,
+      customTerms:
+        sub && sub.is_custom
+          ? {
+              shiftIds: sub.shift_ids,
+              blocks: parseBlocks(sub.time_blocks),
+              months: sub.duration_months,
+              days: sub.duration_months ? null : (sub.duration_days ?? 30),
+              pricePaise: sub.price_paise,
+            }
+          : null,
     },
   };
 }
 
-export type AdmitError = "seatTaken" | "phoneExists" | "noDiscount" | "overpayment" | "invalid" | "failed";
+export type AdmitError = "seatTaken" | "phoneExists" | "noDiscount" | "noCustom" | "overpayment" | "invalid" | "failed";
 export type AdmitResult =
   | {
       ok: true;
@@ -178,7 +187,20 @@ export async function admitStudent(input: AdmitInput): Promise<AdmitResult> {
   const common = {
     library_id: membership.libraryId,
     client_op_id: v.clientOpId,
-    plan_id: v.planId,
+    ...(v.terms
+      ? {
+          terms: {
+            plan_id: v.terms.planId,
+            shift_ids: v.terms.shiftIds,
+            blocks: v.terms.blocks,
+            months: v.terms.months,
+            days: v.terms.days,
+            price_paise: v.terms.pricePaise,
+          },
+        }
+      : v.planId
+        ? { plan_id: v.planId }
+        : {}), // renewal with neither: the server repeats last period's deal
     seat_id: v.seatId,
     start_date: v.startDate,
     discount_paise: v.discountPaise,
@@ -209,6 +231,8 @@ export async function admitStudent(input: AdmitInput): Promise<AdmitResult> {
     if (error.code === "23P01") return { ok: false, error: "seatTaken" };
     if (error.message.includes("PHONE_EXISTS")) return { ok: false, error: "phoneExists", existingId: error.details ?? undefined };
     if (error.message.includes("NO_DISCOUNT_PERMISSION")) return { ok: false, error: "noDiscount" };
+    if (error.message.includes("NO_CUSTOM_PERMISSION")) return { ok: false, error: "noCustom" };
+    if (/BAD_TIMING|BAD_DURATION|BAD_PRICE|NO_TIMING/.test(error.message)) return { ok: false, error: "invalid" };
     if (error.message.includes("OVERPAYMENT")) return { ok: false, error: "overpayment" };
     console.error("admit failed", error);
     return { ok: false, error: "failed" };

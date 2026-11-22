@@ -18,7 +18,7 @@ export type StudentListItem = {
 /** Cached per request: the desktop list pane and the page can both ask. */
 export const getStudentList = cache(async (libraryId: string, today: string): Promise<StudentListItem[]> => {
   const supabase = await createClient();
-  const [students, subs, dues] = await Promise.all([
+  const [students, subs, dues, shifts] = await Promise.all([
     supabase
       .from("students")
       .select("id, name, phone, status, exam_target, photo_path")
@@ -27,7 +27,7 @@ export const getStudentList = cache(async (libraryId: string, today: string): Pr
       .order("name"),
     supabase
       .from("subscriptions")
-      .select("student_id, end_date, status, seat:seats(label), shift:shifts(name)")
+      .select("student_id, end_date, status, shift_ids, is_custom, seat:seats(label)")
       .eq("library_id", libraryId)
       .in("status", ["active", "paused", "upcoming", "expired"])
       .order("end_date", { ascending: false }),
@@ -37,8 +37,16 @@ export const getStudentList = cache(async (libraryId: string, today: string): Pr
       .eq("library_id", libraryId)
       .in("status", ["due", "partial"])
       .lte("due_date", today),
+    supabase.from("shifts").select("id, name, start_min").eq("library_id", libraryId),
   ]);
-  for (const r of [students, subs, dues]) if (r.error) throw r.error;
+  for (const r of [students, subs, dues, shifts]) if (r.error) throw r.error;
+  // "Morning + Evening" for a plan with two shifts.
+  const shiftLabel = (ids: string[]) =>
+    shifts.data!
+      .filter((x) => ids.includes(x.id))
+      .sort((a, b) => a.start_min - b.start_min)
+      .map((x) => x.name)
+      .join(" + ") || null;
 
   // Latest plan per student (list is ordered by end date, newest first).
   const latest = new Map<string, NonNullable<typeof subs.data>[number]>();
@@ -57,7 +65,7 @@ export const getStudentList = cache(async (libraryId: string, today: string): Pr
       status: s.status,
       examTarget: s.exam_target,
       seatLabel: sub?.seat?.label ?? null,
-      shiftName: sub?.shift?.name ?? null,
+      shiftName: sub ? shiftLabel(sub.shift_ids) : null,
       endDate: sub?.end_date ?? null,
       owes: owing.has(s.id),
       photoUrl: urlFor(s.photo_path),

@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { isSeatFree, suggestSeats, type SeatInfo } from "@/lib/seats";
 
-const MORNING = { startMin: 360, endMin: 720 };
-const EVENING = { startMin: 720, endMin: 1080 };
-const FULL = { startMin: 360, endMin: 1380 };
+const MORNING = { blocks: [[360, 720]] as [number, number][] };
+const EVENING = { blocks: [[720, 1080]] as [number, number][] };
+const FULL = { blocks: [[360, 1380]] as [number, number][] };
+const MORNING_NIGHT = { blocks: [[360, 720], [1080, 1380]] as [number, number][] };
 const DEC = { startDate: "2026-12-01", endDate: "2026-12-31" };
 
 function seat(label: string, extra: Partial<SeatInfo> = {}): SeatInfo {
@@ -24,6 +25,13 @@ describe("isSeatFree", () => {
   it("frees the seat the day after a plan ends", () => {
     expect(isSeatFree(morningTaken, { ...MORNING, startDate: "2027-01-01", endDate: "2027-01-31" })).toBe(true);
     expect(isSeatFree(morningTaken, { ...MORNING, startDate: "2026-12-31", endDate: "2027-01-30" })).toBe(false);
+  });
+
+  it("Morning + Night on one seat leaves the afternoon free, but not the morning", () => {
+    const twoShift = seat("A3", { bookings: [{ ...MORNING_NIGHT, ...DEC }] });
+    expect(isSeatFree(twoShift, { ...EVENING, ...DEC })).toBe(true);
+    expect(isSeatFree(twoShift, { ...MORNING, ...DEC })).toBe(false);
+    expect(isSeatFree(twoShift, { blocks: [[1200, 1260]], ...DEC })).toBe(false);
   });
 
   it("never offers a closed seat", () => {
