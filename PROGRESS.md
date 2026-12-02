@@ -257,3 +257,9 @@ Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2
 - "Not linked to a library" screen and More show which account you're logged in with (Gmail or number).
 - Live project needs (owner does these in Google Cloud + Supabase; the secret never passes through this repo): a Google OAuth client with redirect `https://enqmocctaonzgkszpbnl.supabase.co/auth/v1/callback`; Supabase → Google provider on with that client; Redirect URLs include `https://libraryos-theta.vercel.app/auth/callback`.
 - Tests: 8 database tests (Gmail invite ↔ Google login in either order, late email, duplicates, phone-or-Gmail rule; 135 total), 4 e2e × 2 (Google hand-off with the right return address, failed return message, WhatsApp notice, owner adds staff by Gmail; 60 total). Locally Google itself can't be reached from the test machine, so the test stops at Supabase's Google step.
+
+## Live for real use — 2026-12-02
+
+- Live database (run by the owner in the SQL editor): Gmail-login migration 0010 applied; both owners added by Gmail; all sample data removed (students, plans, fees, payments, deposits, attendance, waitlist, expenses, activity, receipt counter), "Test Library" deleted, test logins (99999 000xx) deleted, sample UPI/WhatsApp cleared. Seat layout (68 seats), halls, shifts, 5 plans and message templates kept.
+- Google login live (Google client in test mode; staff Gmails must also be added as Google "Test users" until the app is published with its own domain).
+- Local seed and test numbers still exist for development only.
