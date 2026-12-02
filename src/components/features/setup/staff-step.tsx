@@ -61,7 +61,7 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
         })
       }
     >
-      <ul className="mb-5 divide-y divide-border rounded-[14px] border border-border bg-surface">
+      <ul className="mb-5 divide-y divide-border rounded-[18px] border border-border/70 bg-surface shadow-sm">
         {staff.map((s) => (
           <li key={s.id} className="flex items-center gap-3 px-4 py-3">
             <Avatar name={s.name} className="size-10 text-sm" />

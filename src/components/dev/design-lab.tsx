@@ -124,7 +124,7 @@ function Colors() {
       <Sub title={t("s_status")}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {statuses.map((s) => (
-            <div key={s.key} className="rounded-[14px] border border-border bg-surface p-4">
+            <div key={s.key} className="rounded-[18px] border border-border/70 bg-surface shadow-sm p-4">
               <div className="flex items-center justify-between gap-2">
                 <StatusPill status={s.pill} label={s.label} />
                 <span className="font-mono text-xs text-text-3">--{s.key}</span>
@@ -257,7 +257,7 @@ function Layout() {
         <div className="flex flex-wrap gap-6">
           {(["shadow-sm", "shadow-pop", "shadow-sheet", "glow"] as const).map((s) => (
             <div key={s} className="text-center">
-              <div className="h-20 w-32 rounded-[14px] border border-border bg-surface" style={{ boxShadow: `var(--${s})` }} />
+              <div className="h-20 w-32 rounded-[18px] border border-border/70 bg-surface shadow-sm" style={{ boxShadow: `var(--${s})` }} />
               <p className="mt-2 font-mono text-xs text-text-3">--{s}</p>
             </div>
           ))}
@@ -467,7 +467,7 @@ function Components() {
             <p className="text-[32px] leading-10 font-bold tracking-tight tabular">₹3,600</p>
             <p className="text-sm text-text-2">{t("cardDetail")}</p>
           </Card>
-          <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+          <ul className="divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
             {["Rahul Kumar", "Priya Kumari", "Md. Arif"].map((n, i) => (
               <li key={n} className="flex items-center gap-3 px-4 py-3">
                 <Avatar name={n} />

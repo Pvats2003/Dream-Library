@@ -10,11 +10,11 @@ export async function RequestsBanner({ count }: { count: number }) {
     <Link
       href="/students/requests"
       prefetch
-      className="mb-4 flex min-h-14 items-center gap-3 rounded-[14px] border border-info/30 bg-info-soft px-4 py-3 text-info transition-colors hover:brightness-[0.98]"
+      className="mb-4 flex min-h-14 items-center gap-3 rounded-[18px] border border-accent/50 bg-accent-soft px-4 py-3 text-text transition-[filter] hover:brightness-[0.98]"
     >
-      <Inbox className="size-5 shrink-0" aria-hidden />
+      <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-panel"><Inbox className="size-5" aria-hidden /></span>
       <span className="flex-1 text-base font-semibold">{t("banner", { count })}</span>
-      <ChevronRight className="size-5" aria-hidden />
+      <ChevronRight className="size-5 text-accent-fg" aria-hidden />
     </Link>
   );
 }

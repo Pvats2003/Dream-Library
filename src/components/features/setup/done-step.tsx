@@ -12,7 +12,7 @@ export function DoneStep() {
       <div className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
         <CircleCheck className="size-11" aria-hidden />
       </div>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight">{t("doneTitle")}</h1>
+      <h1 className="mt-5 font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("doneTitle")}</h1>
       <p className="mt-2 text-base text-text-2">{t("doneBody")}</p>
       <div className="mt-8 flex w-full flex-col gap-2">
         <Link href="/students?add=1" className={buttonVariants({ size: "lg", block: true })}>

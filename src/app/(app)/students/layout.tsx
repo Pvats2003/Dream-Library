@@ -53,7 +53,7 @@ function ListSkeleton() {
       <Skeleton className="mt-2 mb-4 h-5 w-24" />
       <Skeleton className="h-12 rounded-[12px]" />
       <Skeleton className="mt-3 h-[52px] rounded-[14px]" />
-      <div className="mt-3 overflow-hidden rounded-[14px] border border-border bg-surface">
+      <div className="mt-3 overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
         {Array.from({ length: 7 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0">
             <Skeleton className="size-12 rounded-full" />

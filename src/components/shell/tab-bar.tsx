@@ -14,7 +14,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 print:hidden border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
+      className="on-panel pb-safe fixed inset-x-0 bottom-0 z-40 print:hidden bg-panel text-panel-fg shadow-[0_-6px_24px_oklch(0.2_0.03_170/0.18)] lg:hidden"
     >
       <ul className="mx-auto grid h-16 max-w-xl grid-cols-5">
         {NAV_ITEMS.map(({ href, key, Icon }) => {
@@ -27,20 +27,19 @@ export function TabBar() {
                 onPointerDown={() => router.prefetch(href)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-[15px] leading-tight font-semibold",
-                  active ? "text-brand" : "text-text-2",
+                  "relative flex h-full flex-col items-center justify-center gap-0.5 text-[15px] leading-tight",
+                  active ? "font-semibold text-panel-fg" : "font-medium text-panel-fg-2",
                 )}
               >
-                <span className="relative grid h-8 w-14 place-items-center">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute inset-0 rounded-full bg-brand-soft transition-[opacity,transform] duration-200 ease-out",
-                      active ? "scale-100 opacity-100" : "scale-75 opacity-0",
-                    )}
-                  />
-                  <Icon className="relative size-[22px]" strokeWidth={active ? 2.4 : 2} aria-hidden />
-                </span>
+                {/* Brass marker above the open tab. */}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "absolute top-0 h-[3px] w-10 rounded-b-full bg-panel-accent transition-[opacity,transform] duration-200 ease-out",
+                    active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0",
+                  )}
+                />
+                <Icon className={cn("size-[23px]", active && "text-panel-accent")} strokeWidth={active ? 2.3 : 1.9} aria-hidden />
                 {t(key)}
               </Link>
             </li>

@@ -30,16 +30,16 @@ export function LanguageChoice() {
             })
           }
           className={cn(
-            "flex h-[72px] items-center justify-between rounded-[14px] border border-border-strong bg-surface px-5 text-left",
-            "transition-[transform,border-color,background-color] duration-150 active:scale-[0.98] hover:border-brand",
+            "group flex h-[76px] items-center justify-between rounded-[20px] border border-border/70 bg-surface px-5 text-left shadow-sm",
+            "transition-[transform,border-color,box-shadow] duration-150 active:scale-[0.98] hover:border-brand hover:shadow-[var(--shadow-pop)]",
             "disabled:opacity-60",
           )}
         >
           <span>
-            <span className="block text-xl font-semibold">{o.label}</span>
-            <span className="block text-sm text-text-2">{o.hint}</span>
+            <span className="block font-display text-[24px] leading-tight font-medium">{o.label}</span>
+            <span className="block text-[15px] text-text-2">{o.hint}</span>
           </span>
-          <ChevronRight className="size-6 text-text-3" aria-hidden />
+          <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand-soft-fg transition-transform group-hover:translate-x-0.5"><ChevronRight className="size-5" aria-hidden /></span>
         </button>
       ))}
     </div>

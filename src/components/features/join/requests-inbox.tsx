@@ -76,7 +76,7 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
         <BackLink href="/students">{ts("title")}</BackLink>
         <div className="mt-2 flex items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+            <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("title")}</h1>
             <p className="mt-1 text-base text-text-2">{t("subtitle", { count: requests.length })}</p>
           </div>
           <Link href="/more/join" className={buttonVariants({ variant: "secondary", size: "sm", className: "h-12" })}>
@@ -114,7 +114,7 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
       ) : (
         <ul className="mt-4 space-y-3" aria-label={t("title")}>
           {items.map(({ request: r, proposal: p }) => (
-            <li key={r.id} className="rounded-[14px] border border-border bg-surface p-4">
+            <li key={r.id} className="rounded-[18px] border border-border/70 bg-surface shadow-sm p-4">
               <div className="flex items-start gap-3">
                 <Avatar name={r.name} />
                 <div className="min-w-0 flex-1">

@@ -9,7 +9,7 @@ export default function Loading() {
         <Skeleton className="mt-2 h-10 w-64 lg:h-12 lg:w-96" />
         <Skeleton className="mt-2 h-5 w-40" />
       </div>
-      <div className="grid divide-y divide-border rounded-[20px] border border-border bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid divide-y divide-border rounded-[22px] border border-border/70 bg-surface shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {Array.from({ length: 3 }, (_, i) => (
           <div key={i} className="px-5 py-5 lg:px-6 lg:py-6">
             <Skeleton className="h-5 w-28" />

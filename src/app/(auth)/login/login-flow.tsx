@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { sendCode, signInWithGoogle, verifyCode, type AuthResult } from "@/actions/auth";
 import { GoogleMark } from "@/components/brand/google-mark";
+import { LogoMark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
@@ -125,7 +126,8 @@ export function LoginFlow({ googleFailed, inApp, android }: { googleFailed: bool
       <div key={step} className={cn("pt-6", moved && (step === "code" ? "step-in-next" : "step-in-back"))}>
           {step === "phone" ? (
             <>
-              <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+              <LogoMark className="mb-5 size-12 rounded-[14px]" />
+              <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("title")}</h1>
               <p className="mt-2 text-base text-text-2">{t("subtitle")}</p>
 
               {inApp ? (
@@ -203,7 +205,7 @@ export function LoginFlow({ googleFailed, inApp, android }: { googleFailed: bool
             </>
           ) : (
             <>
-              <h1 className="text-2xl font-bold tracking-tight">{t("codeTitle")}</h1>
+              <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("codeTitle")}</h1>
               <p className="mt-2 text-base text-text-2">
                 {t("codeSubtitle", { phone: formatMobile(phone, true) })}
               </p>

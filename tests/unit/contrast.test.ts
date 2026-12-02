@@ -77,9 +77,13 @@ const TEXT_PAIRS: [string, string][] = [
   ["overdue-fg", "overdue-soft"], ["overdue-fg", "surface"], ["on-solid", "overdue"],
   ["upcoming-fg", "upcoming-soft"], ["upcoming-fg", "surface"],
   ["free-fg", "free-soft"],
+  ["panel-fg", "panel"], ["panel-fg-2", "panel"], ["panel-fg", "panel-2"], ["panel-accent", "panel"],
+  ["text", "accent-soft"], ["panel", "panel-accent"],
 ];
 const UI_PAIRS: [string, string][] = [
   ["border-input", "surface"], ["focus", "bg"], ["focus", "surface"], ["free", "surface"],
+  // On the green panel the focus outline is brass (panel-accent), checked above.
+  ["panel-accent", "panel-2"],
 ];
 
 for (const [name, theme] of [["light", light], ["dark", dark]] as const) {

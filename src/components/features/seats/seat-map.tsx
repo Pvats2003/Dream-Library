@@ -328,7 +328,7 @@ export function SeatMap({
             {t("autoAssign")}
           </Button>
           <p className="mt-1.5 text-sm text-text-2">{t("autoAssignHint")}</p>
-          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
             {(showAllStranded ? stranded : stranded.slice(0, 3)).map(({ occupant, seat }) => (
               <li key={occupant.subscriptionId} className="flex items-center gap-3 px-3 py-2.5">
                 <Avatar name={occupant.studentName} className="size-10 text-sm" />
@@ -375,7 +375,7 @@ export function SeatMap({
           return (
             <section
               key={zone.id ?? "none"}
-              className="-mx-2 min-w-0 rounded-[20px] border border-border bg-surface p-3 shadow-sm sm:mx-0 sm:p-5"
+              className="-mx-2 min-w-0 rounded-[22px] border border-border/70 bg-surface p-3 shadow-sm sm:mx-0 sm:p-5"
               aria-label={zone.name || t("title")}
             >
               <header className="mb-4 flex items-center gap-3 px-1">

@@ -263,3 +263,13 @@ Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2
 - Live database (run by the owner in the SQL editor): Gmail-login migration 0010 applied; both owners added by Gmail; all sample data removed (students, plans, fees, payments, deposits, attendance, waitlist, expenses, activity, receipt counter), "Test Library" deleted, test logins (99999 000xx) deleted, sample UPI/WhatsApp cleared. Seat layout (68 seats), halls, shifts, 5 plans and message templates kept.
 - Google login live (Google client in test mode; staff Gmails must also be added as Google "Test users" until the app is published with its own domain).
 - Local seed and test numbers still exist for development only.
+
+## New look: "पढ़ाई का कमरा" (a reading room) — 2026-12-02
+
+- **Colours:** library green (ledger covers, lamp shades), warm paper instead of white, brass/marigold accent used sparingly. Night theme: deep green walls lit by brass lamps. New `--panel*` tokens for the green panel (sidebar, tab bar, Today header, Welcome) in both themes; brass focus ring on the panel. All pairs AA-checked (contrast test now 81 checks).
+- **Type:** Mukta (Ek Type, Mumbai) for all UI — one family drawn for Hindi and English together. Serif (Fraunces + Tiro Devanagari Hindi) for page titles, section headings, greetings and big numbers.
+- **Navigation:** green sidebar with a brass bookmark on the open page; green bottom bar with a brass marker; brass "नया स्टूडेंट" button.
+- **Today:** a green "ledger cover" header (date, greeting, today's collection in large serif, who's in the library now) with faint register lines and a lamp glow; pending fees and free seats as two paper cards.
+- **Welcome:** an illustrated night desk (brass lamp lighting an open book, a stack of books), language choice on a paper sheet. New logo: brass lamp over an open book.
+- Paper cards with soft shadows everywhere; initials as book-spine squares in serif.
+- Checks: 81 contrast, 147 unit, 60 e2e (phone + desktop), JS budget unchanged (fonts aren't JS).

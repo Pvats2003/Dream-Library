@@ -132,7 +132,7 @@ export function JoinForm({
             <div className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
               <CircleCheck className="size-11" aria-hidden />
             </div>
-            <h1 className="mt-5 text-2xl font-bold">
+            <h1 className="mt-5 font-display text-[30px] leading-[1.2] font-medium">
               {t("doneTitle", { name: done })}
             </h1>
             <p className="mt-2 text-base text-text-2">
@@ -157,7 +157,7 @@ export function JoinForm({
             }}
           >
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">
                 {t("title")}
               </h1>
               <p className="mt-1 text-base text-text-2">

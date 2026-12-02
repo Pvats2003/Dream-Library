@@ -10,7 +10,7 @@ export default async function NotFound() {
       <div className="mb-5 grid size-14 place-items-center rounded-full bg-surface-2 text-text-3">
         <Compass className="size-7" aria-hidden />
       </div>
-      <h1 className="text-xl font-bold">{t("notFoundTitle")}</h1>
+      <h1 className="font-display text-[26px] leading-[1.2] font-medium">{t("notFoundTitle")}</h1>
       <p className="mt-2 text-base text-text-2">{t("notFoundBody")}</p>
       <Link href="/today" className={buttonVariants({ className: "mt-8" })}>
         {t("goHome")}

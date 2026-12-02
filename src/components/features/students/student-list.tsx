@@ -111,7 +111,7 @@ export function StudentList({
           />
         )
       ) : (
-        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
           {shown.map((s) => {
             const ended = s.endDate !== null && s.endDate < today;
             return (

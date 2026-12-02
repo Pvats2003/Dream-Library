@@ -57,7 +57,7 @@ export function StepShell({
         </div>
       </div>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-6">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{title}</h1>
         {hint ? <p className="mt-1.5 text-base text-text-2">{hint}</p> : null}
         <div className="mt-6">{children}</div>
         {error ? (

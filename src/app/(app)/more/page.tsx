@@ -58,7 +58,7 @@ export default async function MorePage() {
 
       <Link
         href="/more/join"
-        className="flex min-h-16 items-center gap-3 rounded-[14px] border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-2"
+        className="flex min-h-16 items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm px-4 py-3 transition-colors hover:bg-surface-2"
       >
         <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand-soft-fg">
           <QrCode className="size-5" aria-hidden />
@@ -73,7 +73,7 @@ export default async function MorePage() {
       {membership.permissions.can_edit_settings ? (
         <Link
           href="/more/templates"
-          className="flex min-h-16 items-center gap-3 rounded-[14px] border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-2"
+          className="flex min-h-16 items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm px-4 py-3 transition-colors hover:bg-surface-2"
         >
           <span className="grid size-10 place-items-center rounded-full bg-success-soft text-success">
             <MessageCircle className="size-5" aria-hidden />
@@ -89,7 +89,7 @@ export default async function MorePage() {
       {membership.permissions.can_edit_settings ? (
         <Link
           href="/setup/seats"
-          className="flex min-h-16 items-center gap-3 rounded-[14px] border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-2"
+          className="flex min-h-16 items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm px-4 py-3 transition-colors hover:bg-surface-2"
         >
           <span className="grid size-10 place-items-center rounded-full bg-brand-soft text-brand-soft-fg">
             <Settings className="size-5" aria-hidden />
@@ -123,7 +123,7 @@ export default async function MorePage() {
             href={help}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-16 items-center gap-3 rounded-[14px] border border-border bg-surface px-4 transition-colors hover:bg-surface-2"
+            className="flex h-16 items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm px-4 transition-colors hover:bg-surface-2"
           >
             <span className="grid size-10 place-items-center rounded-full bg-success-soft text-success">
               <MessageCircle className="size-5" aria-hidden />
@@ -164,7 +164,7 @@ async function DataDownload() {
       <a
         href="/export/all.xlsx"
         download
-        className="flex items-center gap-3 rounded-[14px] border border-border bg-surface p-4 transition-colors hover:bg-surface-2"
+        className="flex items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm p-4 transition-colors hover:bg-surface-2"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-success-soft text-success">
           <FileSpreadsheet className="size-6" aria-hidden />
@@ -175,7 +175,7 @@ async function DataDownload() {
         </span>
         <Download className="size-5 shrink-0 text-text-3" aria-hidden />
       </a>
-      <details className="group mt-2 rounded-[14px] border border-border bg-surface">
+      <details className="group mt-2 rounded-[18px] border border-border/70 bg-surface shadow-sm">
         <summary className="flex h-14 cursor-pointer list-none items-center gap-3 px-4 [&::-webkit-details-marker]:hidden">
           <FileText className="size-5 text-text-2" aria-hidden />
           <span className="flex-1">

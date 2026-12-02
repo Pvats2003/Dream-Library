@@ -25,7 +25,7 @@ export default async function JoinPage({ params }: { params: Promise<{ code: str
         <div className="mb-5 grid size-14 place-items-center rounded-full bg-surface-2 text-text-3">
           <Link2Off className="size-7" aria-hidden />
         </div>
-        <h1 className="text-xl font-bold">{t("badLinkTitle")}</h1>
+        <h1 className="font-display text-[26px] leading-[1.2] font-medium">{t("badLinkTitle")}</h1>
         <p className="mt-2 text-base text-text-2">{t("badLinkBody")}</p>
       </main>
     );

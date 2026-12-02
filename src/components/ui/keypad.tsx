@@ -64,7 +64,7 @@ export function Keypad({
               onKey(k);
             }}
             aria-label={k === "del" ? deleteLabel : undefined}
-            className="grid h-14 place-items-center rounded-[14px] border border-border bg-surface-3 text-2xl font-semibold tabular transition-[transform,background-color] duration-100 active:scale-95 active:bg-surface-press"
+            className="grid h-14 place-items-center rounded-[18px] border border-border/70 bg-surface shadow-sm-3 text-2xl font-semibold tabular transition-[transform,background-color] duration-100 active:scale-95 active:bg-surface-press"
           >
             {k === "del" ? <Delete className="size-6" aria-hidden /> : k}
           </button>

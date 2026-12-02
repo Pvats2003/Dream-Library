@@ -64,6 +64,11 @@
   --color-brand-fg: var(--brand-fg);
   --color-brand-soft: var(--brand-soft);
   --color-brand-soft-fg: var(--brand-soft-fg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-panel-fg: var(--panel-fg);
+  --color-panel-fg-2: var(--panel-fg-2);
+  --color-panel-accent: var(--panel-accent);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-fg: var(--accent-fg);
@@ -97,11 +102,11 @@
   --color-info-soft: var(--info-soft);
   --color-focus: var(--focus);
 
-  /* Geist for Latin + numbers, Noto Sans Devanagari for Hindi (one consistent
-     Hindi on every phone). Display serif only for big greetings and the
-     receipt title: Fraunces (Latin) + Tiro Devanagari Hindi. */
-  --font-sans: var(--font-geist), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), var(--font-tiro), var(--font-devanagari), Georgia, serif;
+  /* Mukta for everything you read and tap (Hindi + English from one family).
+     Display serif for greetings, big numbers and titles: Fraunces (Latin,
+     numbers) + Tiro Devanagari Hindi — a handwritten-register feel. */
+  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-tiro), var(--font-mukta), Georgia, serif;
 
   /* Type scale: 13 / 15 / 17 / 20 / 24 / 32 / 40. Body is 17. */
   --text-xs: 13px;
@@ -160,6 +165,10 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
+  /* Inside the green panel, focus is a brass ring (the usual green won't show). */
+  .on-panel :focus-visible {
+    outline-color: var(--panel-accent);
+  }
   ::selection {
     background: var(--brand-soft);
     color: var(--brand-soft-fg);
@@ -181,6 +190,16 @@
   }
   .pt-safe {
     padding-top: env(safe-area-inset-top);
+  }
+  /* Today's header: a ledger cover — faint register lines and a brass lamp glow. */
+  .ledger-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 100% 0%, color-mix(in oklch, var(--panel-accent) 26%, transparent), transparent 55%),
+      repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in oklch, var(--panel-fg) 6%, transparent) 31px 32px);
+    pointer-events: none;
   }
   /* Striped pattern for "ending soon" seats — pattern, not just colour. */
   .pattern-stripes {

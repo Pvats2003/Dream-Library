@@ -60,28 +60,35 @@ export default async function TodayPage() {
 
   return (
     <div className="pb-6">
-      <header className="pt-7 pb-6 lg:pt-12 lg:pb-8">
-        <p className="text-[15px] font-medium text-text-2 lg:hidden">{libraryName}</p>
-        <h1 className="mt-1 font-display text-[34px] leading-[1.2] font-medium tracking-tight text-balance lg:text-[44px]">
+      {/* The ledger cover: greeting, date and the day's collection. */}
+      <header className="on-panel ledger-cover relative -mx-4 mb-5 overflow-hidden bg-panel px-5 pt-[calc(env(safe-area-inset-top)+28px)] pb-7 text-panel-fg sm:mx-0 sm:mt-6 sm:rounded-[28px] sm:px-8 sm:pt-8 lg:mt-10 lg:px-10 lg:pt-10 lg:pb-9">
+        <p className="relative text-[15px] font-medium text-panel-fg-2">
+          <span className="lg:hidden">{libraryName} · </span>
+          {dateLabel}
+        </p>
+        <h1 className="relative mt-1 font-display text-[34px] leading-[1.15] font-medium tracking-tight text-balance lg:text-[46px]">
           {name ? t("greetName", { greeting, name }) : greeting}
         </h1>
-        <p className="mt-1.5 text-base text-text-2">{dateLabel}</p>
+        <div className="relative mt-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-t border-panel-fg/15 pt-5">
+          <div>
+            <p className="flex items-center gap-2 text-[15px] font-medium text-panel-fg-2">
+              <IndianRupee className="size-[18px] text-panel-accent" aria-hidden />
+              {s.can_see_money ? t("collectionToday") : t("paymentsTodayLabel")}
+            </p>
+            <p className="mt-1 font-display text-[52px] leading-none font-medium tracking-tight tabular lg:text-[64px]">
+              {s.can_see_money ? <CountUp value={s.collected_today ?? 0} money /> : <CountUp value={s.payments_today} />}
+            </p>
+          </div>
+          <p className="flex items-center gap-2 pb-1 text-base text-panel-fg-2">
+            <span className={cn("size-2.5 rounded-full", s.in_library_now > 0 ? "bg-panel-accent" : "bg-panel-fg-2/50")} aria-hidden />
+            {t("inLibraryNow", { count: s.in_library_now })}
+          </p>
+        </div>
       </header>
 
       <RequestsBanner count={pendingRequests} />
 
-      <section
-        aria-label={t("allClear")}
-        className="grid grid-cols-2 rounded-[20px] border border-border bg-surface shadow-sm sm:grid-cols-3"
-      >
-        <BigNumber
-          wide
-          Icon={IndianRupee}
-          tone="text-success"
-          label={s.can_see_money ? t("collectionToday") : t("paymentsTodayLabel")}
-          value={s.can_see_money ? <CountUp value={s.collected_today ?? 0} money /> : <CountUp value={s.payments_today} />}
-          detail={s.can_see_money ? t("paymentsToday", { count: s.payments_today }) : ""}
-        />
+      <section aria-label={t("allClear")} className="grid grid-cols-2 gap-3 sm:gap-4">
         <BigNumber
           Icon={AlertCircle}
           tone={s.overdue_students > 0 ? "text-danger" : "text-text-3"}
@@ -116,10 +123,10 @@ export default async function TodayPage() {
         </div>
 
         {parts.length > 0 ? (
-          <section className="rounded-[20px] border border-border bg-surface p-5 shadow-sm" aria-labelledby="shifts">
+          <section className="rounded-[22px] border border-border/70 bg-surface p-5 shadow-sm" aria-labelledby="shifts">
             <div className="flex items-baseline justify-between gap-3">
               <div>
-                <h2 id="shifts" className="text-xl font-semibold">
+                <h2 id="shifts" className="font-display text-[22px] font-medium">
                   {t("shiftsTitle")}
                 </h2>
                 <p className="text-[15px] text-text-2 tabular">{t("totalSeats", { count: parts[0].total })}</p>
@@ -145,12 +152,7 @@ export default async function TodayPage() {
         ) : null}
       </div>
 
-      <p className="mt-6 flex flex-wrap items-center gap-2 text-base text-text-2">
-        <span className={cn("size-2.5 rounded-full", s.in_library_now > 0 ? "bg-success" : "bg-border-strong")} aria-hidden />
-        {t("inLibraryNow", { count: s.in_library_now })}
-        <span className="text-text-3">·</span>
-        {t("activeStudents", { count: s.active_students })}
-      </p>
+      <p className="mt-6 text-center text-[15px] text-text-2">{t("activeStudents", { count: s.active_students })}</p>
     </div>
   );
 }
@@ -162,39 +164,28 @@ function BigNumber({
   value,
   detail,
   href,
-  wide,
 }: {
-  wide?: boolean;
   Icon: React.ComponentType<{ className?: string }>;
   tone: string;
   label: string;
   value: React.ReactNode;
   detail: string;
-  href?: string;
+  href: string;
 }) {
-  const body = (
-    <>
+  return (
+    <Link
+      href={href}
+      className="group block rounded-[22px] border border-border/70 bg-surface px-4 py-4 shadow-sm transition-[transform,box-shadow] duration-150 hover:shadow-[var(--shadow-pop)] active:scale-[0.98] sm:px-6 sm:py-5"
+    >
       <span className="flex items-center gap-2 text-[15px] font-medium text-text-2">
-        <Icon className={cn("size-5", tone)} aria-hidden />
+        <Icon className={cn("size-[18px] shrink-0", tone)} aria-hidden />
         {label}
       </span>
-      <span className={cn("mt-2 block leading-none font-bold tracking-tight lg:text-[48px]", wide ? "text-[44px]" : "text-[32px] sm:text-[40px]")}>{value}</span>
-      <span className="mt-2 flex items-center justify-between text-[15px] text-text-2">
+      <span className="mt-2 block font-display text-[34px] leading-none font-medium tracking-tight tabular sm:text-[44px]">{value}</span>
+      <span className="mt-2 flex items-center justify-between gap-2 text-[15px] text-text-2">
         {detail}
-        {href ? <ArrowRight className="size-4 text-text-3" aria-hidden /> : null}
+        <ArrowRight className="size-4 shrink-0 text-text-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
-    </>
-  );
-  // Phone: the day's collection across the top, the other two side by side.
-  const cls = cn(
-    "block px-5 py-5 lg:px-6 lg:py-6",
-    wide ? "col-span-2 border-b border-border sm:col-span-1 sm:border-b-0" : "border-border last:border-l sm:border-l",
-  );
-  return href ? (
-    <Link href={href} className={cn(cls, "transition-colors hover:bg-surface-hover last:rounded-br-[20px] sm:last:rounded-tr-[20px]")}>
-      {body}
     </Link>
-  ) : (
-    <div className={cls}>{body}</div>
   );
 }

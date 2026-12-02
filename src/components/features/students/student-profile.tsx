@@ -144,7 +144,7 @@ export function StudentProfileView({
           className="size-[72px] text-xl"
         />
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-tight">{s.name}</h1>
+          <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{s.name}</h1>
           <p className="text-base text-text-2 tabular">
             {formatMobile(s.phone, true)}
           </p>
@@ -439,7 +439,7 @@ function Overview({
   const ta = useTranslations("admit");
   const dep = s.deposits[0];
   return (
-    <dl className="divide-y divide-border rounded-[14px] border border-border bg-surface">
+    <dl className="divide-y divide-border rounded-[18px] border border-border/70 bg-surface shadow-sm">
       <Row label={t("phone")}>
         <span className="tabular">{formatMobile(s.phone)}</span>
       </Row>
@@ -522,7 +522,7 @@ function Payments({
         return (
           <li
             key={i.id}
-            className="rounded-[14px] border border-border bg-surface p-4"
+            className="rounded-[18px] border border-border/70 bg-surface shadow-sm p-4"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -731,7 +731,7 @@ function Attendance({
       <p className="mb-3 text-base font-semibold">
         {t("thisMonth", { count: days.size })}
       </p>
-      <ul className="divide-y divide-border rounded-[14px] border border-border bg-surface">
+      <ul className="divide-y divide-border rounded-[18px] border border-border/70 bg-surface shadow-sm">
         {s.attendance.slice(0, 30).map((a) => {
           const mins = a.checkOutAt
             ? Math.round(

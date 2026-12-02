@@ -125,7 +125,7 @@ export function FeesInbox({
     <div>
       <header className="flex items-end justify-between gap-4 pt-6 pb-4 lg:pt-10">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight lg:text-[32px] lg:leading-10">{t("title")}</h1>
+          <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight lg:text-[38px]">{t("title")}</h1>
           {showTotal && total > 0 ? (
             <p className="mt-1 text-base text-text-2">
               {t("totalOwed")}: <span className="font-semibold text-text tabular">{formatINR(total)}</span>
@@ -169,7 +169,7 @@ export function FeesInbox({
               {g.title}
               <span className="rounded-full bg-surface-2 px-2 text-sm text-text-2 tabular">{g.items.length}</span>
             </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+            <ul className="divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
               {g.items.map((inv) => {
                 const late = daysBetween(inv.dueDate, today);
                 const isSel = selected.includes(inv.id);
@@ -262,7 +262,7 @@ export function FeesInbox({
               {t("endingSoon")}
               <span className="rounded-full bg-surface-2 px-2 text-sm text-text-2 tabular">{ending.length}</span>
             </h2>
-            <ul className="divide-y divide-border overflow-hidden rounded-[14px] border border-border bg-surface">
+            <ul className="divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
               {ending.map((p) => (
                 <li key={p.subscriptionId} className="flex gap-3 px-4 py-3">
                   <Avatar name={p.studentName} />

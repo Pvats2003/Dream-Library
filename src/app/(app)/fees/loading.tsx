@@ -9,7 +9,7 @@ export default function Loading() {
       </div>
       <Skeleton className="h-12 rounded-[12px]" />
       <Skeleton className="mt-3 h-[52px] rounded-[14px]" />
-      <div className="mt-3 overflow-hidden rounded-[14px] border border-border bg-surface">
+      <div className="mt-3 overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="flex items-center gap-3 border-b border-border px-4 py-3 last:border-0">
             <Skeleton className="size-12 rounded-full" />

@@ -69,9 +69,9 @@ export function AttentionList({
   const shown = rows.slice(0, MAX);
 
   return (
-    <section aria-labelledby="attention" className="rounded-[20px] border border-border bg-surface shadow-sm">
+    <section aria-labelledby="attention" className="rounded-[22px] border border-border/70 bg-surface shadow-sm">
       <header className="flex items-baseline justify-between gap-3 px-5 pt-5 pb-2">
-        <h2 id="attention" className="text-xl font-semibold">
+        <h2 id="attention" className="font-display text-[22px] font-medium">
           {t("attention")}
         </h2>
         <span className="text-[15px] text-text-2 tabular">{t("attentionCount", { count: rows.length })}</span>

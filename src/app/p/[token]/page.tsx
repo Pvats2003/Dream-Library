@@ -38,7 +38,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
         <div className="mb-5 grid size-14 place-items-center rounded-full bg-surface-2 text-text-3">
           <Link2Off className="size-7" aria-hidden />
         </div>
-        <h1 className="text-xl font-bold">{t("notFound")}</h1>
+        <h1 className="font-display text-[26px] leading-[1.2] font-medium">{t("notFound")}</h1>
         <p className="mt-2 text-base text-text-2">{t("notFoundBody")}</p>
       </main>
     );
@@ -64,7 +64,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
           <div className="grid size-20 place-items-center rounded-full bg-success-soft text-success">
             <CircleCheck className="size-11" aria-hidden />
           </div>
-          <h1 className="mt-5 text-2xl font-bold">{t("paid")}</h1>
+          <h1 className="mt-5 font-display text-[30px] leading-[1.2] font-medium">{t("paid")}</h1>
           <p className="mt-2 text-base text-text-2">{t("paidBody")}</p>
         </section>
       ) : (

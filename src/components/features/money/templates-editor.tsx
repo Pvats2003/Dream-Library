@@ -29,7 +29,7 @@ export function TemplatesEditor({ initial, libraryName }: { initial: Record<"hi"
     <div className="pb-6">
       <div className="pt-4 lg:pt-8">
         <BackLink href="/more">{tm("title")}</BackLink>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="mt-2 font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-base text-text-2">{t("intro")}</p>
       </div>
       <Segmented
@@ -89,7 +89,7 @@ function TemplateCard({ k, lang, initial, libraryName }: { k: TemplateKey; lang:
   });
 
   return (
-    <section className="rounded-[14px] border border-border bg-surface p-4">
+    <section className="rounded-[18px] border border-border/70 bg-surface shadow-sm p-4">
       <h2 className="text-lg font-semibold">{t(`k_${k}`)}</h2>
       <textarea
         ref={ref}

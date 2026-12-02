@@ -18,8 +18,13 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executabl
 const owner = await browser.newContext(phone);
 const page = await owner.newPage();
 await page.goto(BASE + "/login", { waitUntil: "networkidle" });
-await page.locator("#phone").fill("9999900001");
-await page.getByRole("button", { name: /कोड भेजें|Send code/ }).click();
+// The login server allows one code per number per second: retry if the code box doesn't come.
+const send = page.getByRole("button", { name: /कोड भेजें|Send code/ });
+for (let i = 0; i < 6 && !(await page.locator("#code").isVisible()); i++) {
+  await page.locator("#phone").fill("9999900001");
+  if (await send.isEnabled()) await send.click();
+  await page.locator("#code").waitFor({ timeout: 3000 }).catch(() => {});
+}
 await page.locator("#code").fill("123456");
 await page.waitForURL("**/today");
 const cookies = await owner.cookies();
@@ -32,6 +37,9 @@ for (const route of routes) {
   const q = await ctx.newPage();
   await q.goto(BASE + route, { waitUntil: "load" });
   await q.waitForLoadState("networkidle");
+  // A screen that bounced elsewhere (e.g. logged out) would be measured wrongly.
+  const landed = new URL(q.url()).pathname;
+  if (landed !== route) throw new Error(`${route} opened ${landed} instead; is the owner test login working?`);
   // Scripts fetched before the page finished loading (not ones fetched later, when idle).
   const files = await q.evaluate(() => {
     const end = performance.timing.loadEventEnd - performance.timing.navigationStart;

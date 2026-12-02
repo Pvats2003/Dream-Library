@@ -14,7 +14,8 @@ export function initials(name: string) {
 }
 
 // A stable, soft hue per person so the list is easy to scan.
-const HUES = [272, 200, 152, 30, 330, 95, 245, 12];
+// Earthy, bookish tones: green, brass, terracotta, peacock, plum, olive, indigo, rust.
+const HUES = [165, 78, 35, 210, 340, 115, 265, 50];
 function hueFor(name: string) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -24,16 +25,17 @@ function hueFor(name: string) {
 export function Avatar({ name, src, className }: { name: string; src?: string | null; className?: string }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element -- signed storage URLs
-    return <img src={src} alt="" className={cn("size-12 shrink-0 rounded-full object-cover", className)} />;
+    return <img src={src} alt="" className={cn("size-12 shrink-0 rounded-[30%] object-cover", className)} />;
   }
   const hue = hueFor(name);
   return (
     <span
       aria-hidden
       className={cn(
-        "grid size-12 shrink-0 place-items-center rounded-full text-base font-semibold",
-        "bg-[oklch(0.93_0.04_var(--h))] text-[oklch(0.38_0.1_var(--h))]",
-        "dark:bg-[oklch(0.33_0.06_var(--h))] dark:text-[oklch(0.88_0.06_var(--h))]",
+        // A book spine, not a bubble: rounded square, serif initials.
+        "grid size-12 shrink-0 place-items-center rounded-[30%] font-display text-[1.05em] leading-none",
+        "bg-[oklch(0.9_0.05_var(--h))] text-[oklch(0.34_0.09_var(--h))]",
+        "dark:bg-[oklch(0.32_0.06_var(--h))] dark:text-[oklch(0.9_0.06_var(--h))]",
         className,
       )}
       style={{ "--h": hue } as React.CSSProperties}

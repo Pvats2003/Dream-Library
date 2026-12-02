@@ -37,14 +37,14 @@ export function JoinShare({
     <div className="pb-6">
       <div className="pt-4 print:hidden lg:pt-8">
         <BackLink href="/more">{tm("title")}</BackLink>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="mt-2 font-display text-[30px] leading-[1.2] font-medium tracking-tight">{t("title")}</h1>
         <p className="mt-1 text-base text-text-2">{t("intro")}</p>
       </div>
 
       {/* The poster: this card is all that prints. */}
       <section className="poster mx-auto mt-5 max-w-sm rounded-[20px] border border-border bg-white p-6 text-center text-[#1a1a2e] print:mt-0 print:max-w-none print:border-0">
         <p className="text-lg font-semibold">{libraryName}</p>
-        <h2 className="mt-1 text-[28px] leading-9 font-bold">{t("posterTitle")}</h2>
+        <h2 className="mt-1 font-display text-[30px] leading-9 font-medium">{t("posterTitle")}</h2>
         <div className="mx-auto mt-4 w-full max-w-[260px] print:max-w-[420px]" dangerouslySetInnerHTML={{ __html: qrSvg }} />
         <p className="mt-3 text-base font-medium">{t("posterBody")}</p>
         <p className="mt-2 text-xs break-all text-[#555]">{link}</p>

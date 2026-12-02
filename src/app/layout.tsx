@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Geist, Noto_Sans_Devanagari, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Fraunces, Mukta, Tiro_Devanagari_Hindi } from "next/font/google";
 import { cookies } from "next/headers";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { THEME_COOKIE, isThemePref } from "@/lib/theme";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"], display: "swap" });
-// One consistent Hindi typeface on every phone (Android, iPhone, Windows).
-const devanagari = Noto_Sans_Devanagari({ variable: "--font-devanagari", subsets: ["devanagari"], display: "swap" });
+// Mukta (Ek Type, Mumbai): one family drawn for Hindi and English together,
+// so both scripts share the same weight and rhythm on every phone.
+const mukta = Mukta({ variable: "--font-mukta", subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"], display: "swap" });
 // Display serif, only for big greetings and the receipt title. Not preloaded:
 // screens that don't use it never download it.
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], display: "swap", preload: false });
@@ -27,8 +27,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#16161c" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1d1a" },
   ],
 };
 
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const explicitTheme = isThemePref(theme) && theme !== "system" ? theme : undefined;
 
   return (
-    <html lang={locale} data-theme={explicitTheme} className={`${geist.variable} ${devanagari.variable} ${fraunces.variable} ${tiro.variable}`}>
+    <html lang={locale} data-theme={explicitTheme} className={`${mukta.variable} ${fraunces.variable} ${tiro.variable}`}>
       <body className="min-h-dvh">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
