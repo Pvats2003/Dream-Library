@@ -1,10 +1,11 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "@playwright/test";
+import { sendCode } from "./helpers";
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
   await page.locator("#phone").fill(phone);
-  await page.getByRole("button", { name: /कोड भेजें|Send code/ }).click();
+  await sendCode(page);
   await page.locator("#code").fill("123456");
   await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 });
 }

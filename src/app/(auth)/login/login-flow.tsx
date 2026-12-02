@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -23,8 +22,9 @@ function prettyLocal(digits: string) {
 export function LoginFlow() {
   const t = useTranslations("login");
   const tc = useTranslations("common");
-  const reduce = useReducedMotion();
   const [step, setStep] = useState<"phone" | "code">("phone");
+  // No slide on first paint; only when moving between the two steps.
+  const [moved, setMoved] = useState(false);
   const [digits, setDigits] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -55,6 +55,7 @@ export function LoginFlow() {
       setPhone(res.phone);
       setCode("");
       setStep("code");
+      setMoved(true);
       setSecondsLeft(RESEND_SECONDS);
     });
   }
@@ -83,14 +84,6 @@ export function LoginFlow() {
     });
   }
 
-  const slide = reduce
-    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
-    : {
-        initial: { opacity: 0, x: step === "code" ? 24 : -24 },
-        animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: step === "code" ? -24 : 24 },
-      };
-
   return (
     <form
       className="flex flex-1 flex-col"
@@ -115,6 +108,7 @@ export function LoginFlow() {
             type="button"
             onClick={() => {
               setStep("phone");
+              setMoved(true);
               setError(null);
             }}
             className="-ml-3 inline-flex h-12 items-center gap-1 rounded-[12px] px-3 text-base font-medium text-text-2 hover:bg-surface-2"
@@ -125,15 +119,8 @@ export function LoginFlow() {
         )}
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={step}
-          // Server can't know the phone's "reduce motion" setting; the style differs harmlessly.
-          suppressHydrationWarning
-          {...slide}
-          transition={{ type: "spring", stiffness: 400, damping: 34 }}
-          className="pt-6"
-        >
+      {/* A fresh div per step, so the slide-in plays each time (CSS only; off with reduce-motion). */}
+      <div key={step} className={cn("pt-6", moved && (step === "code" ? "step-in-next" : "step-in-back"))}>
           {step === "phone" ? (
             <>
               <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
@@ -209,8 +196,7 @@ export function LoginFlow() {
               </div>
             </>
           )}
-        </motion.div>
-      </AnimatePresence>
+      </div>
 
       <p
         id="login-error"

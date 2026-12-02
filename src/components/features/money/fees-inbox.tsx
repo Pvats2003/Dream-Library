@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, BellRing, CircleCheck, Clock, IndianRupee, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
+import { AlertCircle, BellRing, Clock, IndianRupee, Loader2, MessageCircle, RefreshCw, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -9,7 +9,6 @@ import { logReminder, quickRenew, snoozeInvoice } from "@/actions/fees";
 import { EmptyState } from "@/components/patterns/empty-state";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import type { EndingPlan, OpenInvoice } from "@/lib/data/fees";
@@ -18,8 +17,13 @@ import { formatINR } from "@/lib/money";
 import { buildReminder } from "@/lib/reminders";
 import type { TemplateKey } from "@/lib/templates";
 import { waLink } from "@/lib/whatsapp";
-import { RecordPaymentSheet, type PayTarget } from "./record-payment-sheet";
+import dynamic from "next/dynamic";
+import type { PayTarget } from "./record-payment-sheet";
 import { SwipeRow } from "./swipe-row";
+
+// The pop-ups download after the list is on screen (see below), not before.
+const loadSheets = () => import("./fees-sheets").then((m) => m.FeesSheets);
+const FeesSheets = dynamic(loadSheets, { ssr: false });
 
 const HINT_KEY = "libraryos:swipe-hint-seen";
 
@@ -50,6 +54,17 @@ export function FeesInbox({
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [batch, setBatch] = useState<OpenInvoice[] | null>(null);
+  // Once the screen is idle, fetch the pop-ups so the first tap opens them instantly.
+  const [sheetsWanted, setSheetsWanted] = useState(false);
+  useEffect(() => {
+    const go = () => void loadSheets().then(() => setSheetsWanted(true));
+    if ("requestIdleCallback" in window) {
+      const id = requestIdleCallback(go, { timeout: 3000 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(go, 1500);
+    return () => clearTimeout(id);
+  }, []);
   // Desktop: which fee is open in the right-hand panel.
   const [focusId, setFocusId] = useState<string | null>(null);
   const [busy, start] = useTransition();
@@ -301,22 +316,30 @@ export function FeesInbox({
         </div>
       ) : null}
 
-      <RecordPaymentSheet target={pay} onClose={() => setPay(null)} upiId={upiId} libraryName={libraryName} receiptTemplate={templates.receipt} />
-      <SnoozeSheet
-        inv={snoozeFor}
-        onClose={() => setSnoozeFor(null)}
-        onSnooze={(days) => {
-          const inv = snoozeFor!;
-          setSnoozeFor(null);
-          start(async () => {
-            const res = await snoozeInvoice(inv.id, days);
-            if (!res.ok) return void toast(t("errFailed"), { tone: "error" });
-            toast(t("snoozed", { name: inv.studentName, days }));
-            router.refresh();
-          });
-        }}
-      />
-      <BatchRemind items={batch} onClose={() => setBatch(null)} onRemind={remind} />
+      {sheetsWanted || pay || snoozeFor || batch ? (
+        <FeesSheets
+          pay={pay}
+          onPayClose={() => setPay(null)}
+          upiId={upiId}
+          libraryName={libraryName}
+          receiptTemplate={templates.receipt}
+          snoozeFor={snoozeFor}
+          onSnoozeClose={() => setSnoozeFor(null)}
+          onSnooze={(days) => {
+            const inv = snoozeFor!;
+            setSnoozeFor(null);
+            start(async () => {
+              const res = await snoozeInvoice(inv.id, days);
+              if (!res.ok) return void toast(t("errFailed"), { tone: "error" });
+              toast(t("snoozed", { name: inv.studentName, days }));
+              router.refresh();
+            });
+          }}
+          batch={batch}
+          onBatchClose={() => setBatch(null)}
+          onRemind={remind}
+        />
+      ) : null}
     </div>
   );
 }
@@ -378,80 +401,5 @@ function FeeDetail({ inv, today, onPaid, onRemind, onSnooze }: { inv: OpenInvoic
         </div>
       </div>
     </aside>
-  );
-}
-
-function SnoozeSheet({ inv, onClose, onSnooze }: { inv: OpenInvoice | null; onClose: () => void; onSnooze: (days: number) => void }) {
-  const t = useTranslations("fees");
-  const ta = useTranslations("admit");
-  return (
-    <Sheet open={inv !== null} onOpenChange={(o) => !o && onClose()} title={inv ? t("snoozeTitle", { name: inv.studentName }) : ""} closeLabel={ta("close")}>
-      <div className="grid gap-2 pb-2">
-        {[1, 3, 7].map((d) => (
-          <Button key={d} variant="secondary" size="lg" block onClick={() => onSnooze(d)}>
-            {t("snoozeDays", { days: d })}
-          </Button>
-        ))}
-      </div>
-    </Sheet>
-  );
-}
-
-/** Browsers block opening many WhatsApp chats at once, so: one tap per person. */
-function BatchRemind({ items, onClose, onRemind }: { items: OpenInvoice[] | null; onClose: () => void; onRemind: (i: OpenInvoice) => void }) {
-  const t = useTranslations("fees");
-  const ta = useTranslations("admit");
-  const [step, setStep] = useState(0);
-  const [key, setKey] = useState<OpenInvoice[] | null>(null);
-  if (items !== key) {
-    setKey(items);
-    setStep(0);
-  }
-  if (!items) return null;
-  const current = items[step];
-  const finished = step >= items.length;
-  return (
-    <Sheet
-      open
-      onOpenChange={(o) => !o && onClose()}
-      title={t("batchTitle")}
-      description={finished ? undefined : t("batchStep", { step: step + 1, total: items.length })}
-      closeLabel={ta("close")}
-    >
-      {finished ? (
-        <div className="flex flex-col items-center py-6 text-center">
-          <CircleCheck className="size-12 text-success" aria-hidden />
-          <p className="mt-3 text-lg font-semibold">{t("batchDone")}</p>
-          <Button className="mt-5" onClick={onClose}>
-            {t("close")}
-          </Button>
-        </div>
-      ) : (
-        <div className="space-y-4 pb-2">
-          <div className="flex items-center gap-3 rounded-[14px] border border-border p-4">
-            <Avatar name={current.studentName} />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-lg font-semibold">{current.studentName}</p>
-              <p className="text-base text-text-2 tabular">{formatINR(current.owed)}</p>
-            </div>
-          </div>
-          <Button
-            variant="success"
-            size="lg"
-            block
-            onClick={() => {
-              onRemind(current);
-              setStep(step + 1);
-            }}
-          >
-            <MessageCircle aria-hidden />
-            {t("sendTo", { name: current.studentName.split(" ")[0] })}
-          </Button>
-          <Button variant="ghost" block onClick={() => setStep(step + 1)}>
-            {t("nextOne")}
-          </Button>
-        </div>
-      )}
-    </Sheet>
   );
 }

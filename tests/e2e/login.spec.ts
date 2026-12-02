@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { sendCode } from "./helpers";
 
 async function login(page: Page, phone: string) {
   await page.goto("/");
@@ -6,7 +7,7 @@ async function login(page: Page, phone: string) {
   await page.getByRole("button", { name: /हिंदी/ }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.locator("#phone").fill(phone);
-  await page.getByRole("button", { name: "कोड भेजें" }).click();
+  await sendCode(page);
   await page.locator("#code").fill("123456");
   await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 });
 }
@@ -27,7 +28,7 @@ test("a wrong code shows a clear message", async ({ page }) => {
   await page.goto("/welcome");
   await page.getByRole("button", { name: /हिंदी/ }).click();
   await page.locator("#phone").fill("9999900009");
-  await page.getByRole("button", { name: "कोड भेजें" }).click();
+  await sendCode(page);
   await page.locator("#code").fill("000000");
   await expect(page.locator("#login-error")).toContainText("कोड गलत है");
 });

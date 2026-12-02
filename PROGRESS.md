@@ -231,3 +231,20 @@ Problem: a student taking Morning + Evening (but not the afternoon) couldn't be 
 - Approving: if a ready-made plan covers exactly those shifts, it's suggested; otherwise the sheet opens "अपनी मर्ज़ी से तय करें" with the ticked shifts pre-selected and the fee suggested as the sum of each shift's monthly plan (editable). `import_student` now takes a plan or the owner's own terms (same permission rule as admit).
 - Request cards and the student list show "Morning + Evening".
 - Tests: 8 new database tests (127 total), 1 new unit test (142), 1 new e2e — QR form with Morning + Evening approved at the owner's fee (52 e2e total). All pass.
+
+## Lighter screens (initial JS) — 2026-12-02
+
+Every main screen had drifted over the 150 KB budget (Today 175, Fees 200, Login 200, Seats 192 — gzipped, measured as scripts fetched before the page finishes loading).
+
+- **Messages compiled at build time** (next-intl `experimental.messages.precompile`): phones no longer download the ~12 KB message parser. Same text, same Hindi/English switch.
+- **`cn()` without tailwind-merge:** a small in-house merger (`src/lib/cn.ts`). `tests/unit/cn.test.ts` checks it gives exactly tailwind-merge's answer for every pair of classes found in `src/` (tailwind-merge stays as a dev-only reference).
+- **Login slide in CSS** instead of the `motion` library (removed): Login 200 → 152 KB.
+- **Fees pop-ups load after the list** (`fees-sheets.tsx` via `next/dynamic`, fetched when the browser is idle so the first tap is still instant).
+- **Turbopack chunking:** `minChunkSize: 10000, requestCost: 20000`. The defaults merged small bundles in a way that copied shared files (class helper, button, icons) into 2–3 bundles on one screen.
+- Button: dropped the unused `asChild` (Radix Slot).
+
+Now: Welcome 150, Login 152, More 156, Today 161, Students 161, Fees 167, Seats 179. React + Next.js alone are ~137 KB, and the logged-in shell (tab bar, toasts, admit button) ~6 KB, so the screens with the most on them stay a little over 150.
+
+**Guard:** `npm run check:js` (with a production server on :3100 and the local database seeded) fails if any screen grows past its limit (set just above today's sizes). `SOURCE_MAPS=1 npm run build` adds source maps for digging into what a bundle holds.
+
+Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2e login step retries "send code" once the one-per-second limit passes — the production build logs in faster than that.

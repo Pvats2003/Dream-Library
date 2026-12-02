@@ -1,5 +1,4 @@
 import { Loader2 } from "lucide-react";
-import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
@@ -38,15 +37,12 @@ export const buttonVariants = cva(
 
 type ButtonProps = ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean;
     /** Shows a spinner in place of the icon and blocks repeat taps. */
     loading?: boolean;
   };
 
-export function Button({ className, variant, size, block, asChild, loading, children, disabled, ...props }: ButtonProps) {
-  if (asChild) {
-    return <Slot.Root className={cn(buttonVariants({ variant, size, block }), className)} {...props}>{children}</Slot.Root>;
-  }
+/** For a link styled as a button, use `buttonVariants()` on the link. */
+export function Button({ className, variant, size, block, loading, children, disabled, ...props }: ButtonProps) {
   return (
     <button
       className={cn(buttonVariants({ variant, size, block }), className)}
