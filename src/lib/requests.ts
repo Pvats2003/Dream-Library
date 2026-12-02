@@ -16,6 +16,10 @@ export type JoinRequest = {
   lastPaidOn: string | null;
   examTarget: string | null;
   createdAt: string;
+  /** Papers sent on the QR form (links valid for an hour). */
+  guardianPhone?: string | null;
+  photoUrl?: string | null;
+  aadhaarUrl?: string | null;
 };
 
 export type Problem = "phoneExists" | "noShift" | "noPlan" | "noSeat" | "seatUnknown" | "seatTaken" | "noDate" | "planEnded";

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sendCode } from "./helpers";
+import { sendCode, TINY_PNG } from "./helpers";
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
@@ -25,6 +25,13 @@ test("desk admits a new student, assigns the best seat and collects the fee in u
   await sheet.locator("#admit-name").fill("Test Student");
   await sheet.getByRole("radio", { name: "लड़का" }).click();
   await sheet.getByRole("button", { name: "BPSC" }).click();
+  // Papers: without them (and without "later") admission can't go on.
+  await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await expect(sheet.getByText(/बाकी है। भर दें, या "कागज़ बाद में देंगे" चुनें/)).toBeVisible();
+  await sheet.locator("#admit-guardian").fill("9876501234");
+  await sheet.locator('input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  await sheet.locator('input[type=file][capture="environment"]').setInputFiles(TINY_PNG);
+  await expect(sheet.getByText("आधार जुड़ गया")).toBeVisible({ timeout: 15_000 });
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
 
   await sheet.getByRole("radio", { name: /Morning Monthly/ }).click();
@@ -57,4 +64,28 @@ test("an existing student's number offers renewal instead of a duplicate", async
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
   await expect(sheet.getByText("ये स्टूडेंट पहले से जुड़ा है")).toBeVisible();
   await expect(sheet.getByRole("button", { name: "इनका प्लान आगे बढ़ाएँ" })).toBeVisible();
+});
+
+test("a student admitted without papers shows कागज़ बाकी, and the photo can be added later", async ({ page }) => {
+  await login(page, "9999900001");
+  await page.getByRole("button", { name: "नया स्टूडेंट" }).filter({ visible: true }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.locator("#admit-phone").fill(randomMobile());
+  await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await sheet.locator("#admit-name").fill("Papers Later");
+  await sheet.getByRole("checkbox", { name: /कागज़ बाद में देंगे/ }).click();
+  await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await sheet.getByRole("radio", { name: /Morning Monthly/ }).click();
+  await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
+  await sheet.getByRole("radio", { name: /बाद में देंगे/ }).click();
+  await sheet.getByRole("button", { name: "भर्ती पक्की करें" }).click();
+  await expect(sheet.getByText("Papers Later जुड़ गए!")).toBeVisible({ timeout: 15_000 });
+  await sheet.getByRole("link", { name: "प्रोफ़ाइल देखें" }).click();
+
+  const papers = page.getByRole("region", { name: "कागज़ बाकी हैं" });
+  await expect(papers).toBeVisible();
+  await page.locator('section[aria-labelledby="papers"] input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  await expect(page.getByText("फ़ोटो जुड़ गई")).toBeVisible({ timeout: 15_000 });
+  await expect(papers.getByRole("listitem").filter({ hasText: "स्टूडेंट की फ़ोटो" })).toContainText("हो गया");
 });

@@ -30,6 +30,7 @@ export const admitSchema = z
     examTarget: z.string().trim().max(60).nullable(),
     photoPath: z.string().max(200).nullable(),
     idProofPath: z.string().max(200).nullable(),
+    guardianPhone: z.string().regex(/^\+91[6-9]\d{9}$/).nullable().default(null),
     planId: z.uuid().nullable(),
     terms: termsSchema.nullable().default(null),
     startDate: z.iso.date(),

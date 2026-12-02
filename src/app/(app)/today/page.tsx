@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AllClear } from "@/components/features/today/all-clear";
+import { InstallAppLazy as InstallApp } from "@/components/features/install/install-lazy";
 import { AttentionList } from "@/components/features/today/attention-list";
 import { CountUp } from "@/components/features/today/count-up";
 import { RequestsBanner } from "@/components/patterns/requests-banner";
@@ -97,6 +98,7 @@ export default async function TodayPage() {
         </div>
       </header>
 
+      <InstallApp variant="banner" />
       <RequestsBanner count={pendingRequests} />
 
       <section aria-label={t("allClear")} className="grid grid-cols-2 gap-3 sm:gap-4">

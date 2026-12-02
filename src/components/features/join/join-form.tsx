@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, CircleCheck, Loader2, Lock } from "lucide-react";
+import { Camera, Check, CircleCheck, IdCard, Loader2, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { squareImage, uploadJoinFile } from "@/lib/client/photo";
 import { setLocale } from "@/actions/preferences";
 import { submitJoin, type JoinResult } from "@/actions/join";
 import { LogoMark } from "@/components/brand/logo";
@@ -59,9 +60,32 @@ export function JoinForm({
   const [seat, setSeat] = useState("");
   const [lastPaid, setLastPaid] = useState("");
   const [exam, setExam] = useState<string | null>(null);
+  // Papers: a parent's number, their photo, a photo of their Aadhaar card.
+  const [guardian, setGuardian] = useState("");
+  const [photo, setPhoto] = useState<{ path: string | null; preview: string } | null>(null);
+  const [aadhaar, setAadhaar] = useState<{ path: string | null } | null>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+  const idRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<
-    Exclude<JoinResult, { ok: true }>["error"] | "shiftRequired" | null
+    Exclude<JoinResult, { ok: true }>["error"] | "shiftRequired" | "guardianRequired" | "photoRequired" | "aadhaarRequired" | "uploadFailed" | null
   >(null);
+
+  async function pick(kind: "photo" | "id", file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    try {
+      const blob = kind === "photo" ? await squareImage(file, 512, true) : await squareImage(file, 1400, false);
+      if (kind === "photo") setPhoto({ path: null, preview: URL.createObjectURL(blob) });
+      else setAadhaar({ path: null });
+      const path = await uploadJoinFile(code, blob, kind);
+      if (kind === "photo") setPhoto((p) => (p ? { ...p, path } : p));
+      else setAadhaar({ path });
+    } catch {
+      if (kind === "photo") setPhoto(null);
+      else setAadhaar(null);
+      setError("uploadFailed");
+    }
+  }
   const [done, setDone] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const [, startLocale] = useTransition();
@@ -71,6 +95,9 @@ export function JoinForm({
     if (!name.trim()) return setError("nameRequired");
     if (digits.length !== 10) return setError("invalidPhone");
     if (shifts.length > 0 && shiftIds.length === 0) return setError("shiftRequired");
+    if (guardian.length !== 10) return setError("guardianRequired");
+    if (!photo?.path) return setError("photoRequired");
+    if (!aadhaar?.path) return setError("aadhaarRequired");
     start(async () => {
       const res = await submitJoin({
         code,
@@ -81,6 +108,9 @@ export function JoinForm({
         seatLabel: seat,
         lastPaidOn: lastPaid,
         examTarget: exam ?? "",
+        guardianPhone: guardian,
+        photoPath: photo.path,
+        idProofPath: aadhaar.path,
       });
       if (!res.ok) return setError(res.error);
       setDone(name.trim().split(" ")[0]);
@@ -96,6 +126,9 @@ export function JoinForm({
     setSeat("");
     setLastPaid("");
     setExam(null);
+    setGuardian("");
+    setPhoto(null);
+    setAadhaar(null);
     setDone(null);
   }
 
@@ -204,6 +237,65 @@ export function JoinForm({
                 />
               </div>
             </Labelled>
+
+            <Labelled label={t("guardian")} htmlFor="j-guardian">
+              <div className="relative">
+                <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-lg font-medium text-text-2 tabular">+91</span>
+                <Input
+                  id="j-guardian"
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder={t("guardianHint")}
+                  className="pl-14 tabular tracking-wide"
+                  value={guardian}
+                  aria-invalid={error === "guardianRequired"}
+                  onChange={(e) => setGuardian(e.target.value.replace(/\D/g, "").slice(-10))}
+                />
+              </div>
+            </Labelled>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="mb-2 text-base font-semibold">{t("photo")}</p>
+                <button
+                  type="button"
+                  onClick={() => photoRef.current?.click()}
+                  className={cn(
+                    "flex h-32 w-full flex-col items-center justify-center gap-1.5 overflow-hidden rounded-[16px] border border-dashed bg-surface text-[15px] font-semibold text-text-2",
+                    error === "photoRequired" ? "border-danger" : "border-border-strong",
+                  )}
+                >
+                  {photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- local preview
+                    <img src={photo.preview} alt="" className={cn("size-20 rounded-[30%] object-cover", !photo.path && "opacity-50")} />
+                  ) : (
+                    <Camera className="size-7" aria-hidden />
+                  )}
+                  {photo && !photo.path ? t("uploading") : photo ? t("change") : t("takePhoto")}
+                </button>
+                <input ref={photoRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => pick("photo", e.target.files?.[0])} />
+              </div>
+              <div>
+                <p className="mb-2 text-base font-semibold">{t("aadhaar")}</p>
+                <button
+                  type="button"
+                  onClick={() => idRef.current?.click()}
+                  className={cn(
+                    "flex h-32 w-full flex-col items-center justify-center gap-1.5 rounded-[16px] border border-dashed bg-surface text-[15px] font-semibold text-text-2",
+                    error === "aadhaarRequired" ? "border-danger" : "border-border-strong",
+                  )}
+                >
+                  {aadhaar?.path ? <CircleCheck className="size-7 text-success" aria-hidden /> : <IdCard className="size-7" aria-hidden />}
+                  {aadhaar && !aadhaar.path ? t("uploading") : aadhaar ? t("aadhaarDone") : t("takeAadhaar")}
+                </button>
+                <input ref={idRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick("id", e.target.files?.[0])} />
+              </div>
+            </div>
+            <p className="-mt-2 flex items-center gap-1.5 text-[15px] text-text-2">
+              <Lock className="size-4 shrink-0" aria-hidden />
+              {t("papersPrivate")}
+            </p>
 
             <Labelled label={t("gender")}>
               <ChoiceGroup

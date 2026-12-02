@@ -31,6 +31,7 @@ export default async function StudentPage({
   if (!profile) notFound();
   return (
     <StudentProfileView
+      libraryId={membership.libraryId}
       s={profile}
       today={todayInTz(membership.timezone)}
       timezone={membership.timezone}

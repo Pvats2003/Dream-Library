@@ -13,6 +13,8 @@ export type StudentListItem = {
   endDate: string | null;
   owes: boolean;
   photoUrl: string | null;
+  /** Missing parent's number, photo or Aadhaar. */
+  papersPending: boolean;
 };
 
 /** Cached per request: the desktop list pane and the page can both ask. */
@@ -21,7 +23,7 @@ export const getStudentList = cache(async (libraryId: string, today: string): Pr
   const [students, subs, dues, shifts] = await Promise.all([
     supabase
       .from("students")
-      .select("id, name, phone, status, exam_target, photo_path")
+      .select("id, name, phone, status, exam_target, photo_path, id_proof_path, guardian_phone")
       .eq("library_id", libraryId)
       .is("deleted_at", null)
       .order("name"),
@@ -69,6 +71,7 @@ export const getStudentList = cache(async (libraryId: string, today: string): Pr
       endDate: sub?.end_date ?? null,
       owes: owing.has(s.id),
       photoUrl: urlFor(s.photo_path),
+      papersPending: s.status !== "left" && (!s.photo_path || !s.id_proof_path || !s.guardian_phone),
     };
   });
 });

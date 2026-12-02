@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search, Users } from "lucide-react";
+import { FileWarning, Plus, Search, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -25,6 +25,7 @@ export type StudentRow = {
   endDate: string | null;
   owes: boolean;
   photoUrl: string | null;
+  papersPending: boolean;
 };
 
 export function StudentList({
@@ -138,6 +139,12 @@ export function StudentList({
                         : ""}
                       <span className="hidden sm:inline">{s.endDate ? " · " : ""}{formatMobile(s.phone)}</span>
                     </p>
+                    {s.papersPending ? (
+                      <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-warning">
+                        <FileWarning className="size-4" aria-hidden />
+                        {t("papersPending")}
+                      </p>
+                    ) : null}
                   </div>
                   {s.status === "left" ? (
                     <StatusPill status="left" label={t("statusLeft")} />

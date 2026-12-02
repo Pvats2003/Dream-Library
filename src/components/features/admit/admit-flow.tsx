@@ -64,6 +64,9 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
   const [examOther, setExamOther] = useState("");
   const [photo, setPhoto] = useState<{ path: string | null; preview: string; uploading: boolean } | null>(null);
   const [idProof, setIdProof] = useState<{ path: string | null; uploading: boolean } | null>(null);
+  // Parent / guardian number and the "papers later" choice (photo, Aadhaar, number).
+  const [guardian, setGuardian] = useState("");
+  const [papersLater, setPapersLater] = useState(false);
   const [planId, setPlanId] = useState<string | null>(null);
   // The owner's own terms (any shifts/hours, length, price), or "same as last time" on renewal.
   const [custom, setCustom] = useState<CustomDraft | null>(null);
@@ -97,6 +100,8 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     setExamOther("");
     setPhoto(null);
     setIdProof(null);
+    setGuardian("");
+    setPapersLater(false);
     setPlanId(null);
     setCustom(null);
     setSamePrev(false);
@@ -266,6 +271,10 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     }
     if (step === "details") {
       if (!name.trim()) return setError(t("nameRequired"));
+      if (guardian && !normalizeIndianMobile(guardian)) return setError(t("guardianInvalid"));
+      // Papers: all three, or a clear "later" (the student is then marked "कागज़ बाकी").
+      const missing = [!normalizeIndianMobile(guardian) && t("missGuardian"), !photo?.path && t("missPhoto"), !idProof?.path && t("missAadhaar")].filter(Boolean);
+      if (missing.length && !papersLater) return setError(t("papersMissing", { list: missing.join(", ") }));
       return go("plan");
     }
     if (step === "plan") {
@@ -312,6 +321,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
         examTarget: exam === "other" ? examOther.trim() || null : exam,
         photoPath: photo?.path ?? null,
         idProofPath: idProof?.path ?? null,
+        guardianPhone: normalizeIndianMobile(guardian),
         planId: custom || samePrev ? null : (plan?.id ?? null),
         terms:
           custom && chosen
@@ -553,6 +563,24 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
                   <Input className="mt-2 h-12 text-base" placeholder={t("examOtherPlaceholder")} value={examOther} onChange={(e) => setExamOther(e.target.value)} />
                 ) : null}
               </div>
+              <div>
+                <label htmlFor="admit-guardian" className="mb-2 block text-sm font-semibold text-text-2">
+                  {t("guardianLabel")}
+                </label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base font-medium text-text-2">+91</span>
+                  <Input
+                    id="admit-guardian"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    className="h-12 pl-14 text-base tabular"
+                    placeholder={t("guardianHint")}
+                    value={guardian}
+                    onChange={(e) => setGuardian(e.target.value.replace(/\D/g, "").slice(-10))}
+                  />
+                </div>
+              </div>
               <PhotoPickers
                 libraryId={data.libraryId}
                 photo={photo}
@@ -560,6 +588,21 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
                 idProof={idProof}
                 setIdProof={setIdProof}
               />
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={papersLater}
+                onClick={() => setPapersLater((v) => !v)}
+                className="flex min-h-12 w-full items-center gap-3 rounded-[14px] border border-border-strong bg-surface px-3 py-2 text-left"
+              >
+                <span className={cn("grid size-6 shrink-0 place-items-center rounded-[7px] border-2", papersLater ? "border-brand bg-brand text-brand-fg" : "border-border-input")} aria-hidden>
+                  {papersLater ? <Check className="size-4" strokeWidth={3} /> : null}
+                </span>
+                <span>
+                  <span className="block text-base font-semibold">{t("papersLater")}</span>
+                  <span className="block text-[15px] text-text-2">{t("papersLaterHint")}</span>
+                </span>
+              </button>
             </section>
           ) : null}
 
@@ -915,14 +958,14 @@ function PhotoPickers({
         <input ref={photoRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
       </div>
       <div>
-        <p className="mb-2 text-sm font-semibold text-text-2">{t("idProofLabel")}</p>
+        <p className="mb-2 text-sm font-semibold text-text-2">{t("aadhaarLabel")}</p>
         <button
           type="button"
           onClick={() => idRef.current?.click()}
           className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-[14px] border border-dashed border-border-strong bg-surface-2 text-sm font-semibold text-text-2"
         >
           {idProof && !idProof.uploading ? <CircleCheck className="size-7 text-success" aria-hidden /> : <IdCard className="size-7" aria-hidden />}
-          {idProof?.uploading ? t("uploading") : t("takeIdProof")}
+          {idProof?.uploading ? t("uploading") : idProof ? t("aadhaarDone") : t("takeAadhaar")}
         </button>
         <input ref={idRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onId(e.target.files?.[0])} />
       </div>

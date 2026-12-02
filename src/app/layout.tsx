@@ -19,6 +19,7 @@ export const metadata: Metadata = {
   description: "Seats, students and fees for your library — on your phone.",
   applicationName: "LibraryOS",
   appleWebApp: { capable: true, title: "LibraryOS", statusBarStyle: "default" },
+  icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192" }], apple: "/icons/apple-touch-icon.png" },
   formatDetection: { telephone: false },
 };
 

@@ -18,3 +18,10 @@ export async function sendCode(page: Page) {
   }
   await expect(page.locator("#code")).toBeVisible();
 }
+
+/** A tiny real image, for photo / Aadhaar pickers. */
+export const TINY_PNG = {
+  name: "pic.png",
+  mimeType: "image/png",
+  buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"),
+};

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sendCode } from "./helpers";
+import { sendCode, TINY_PNG } from "./helpers";
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
@@ -18,6 +18,7 @@ test("owner admits a student for Morning + Night with their own fee and length",
   await sheet.locator("#admit-phone").fill(mobile());
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
   await sheet.locator("#admit-name").fill("Two Shift Student");
+  await sheet.getByRole("checkbox", { name: /कागज़ बाद में देंगे/ }).click();
   await sheet.getByRole("radio", { name: "लड़की" }).click();
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
 
@@ -52,6 +53,7 @@ test("desk staff only see the ready-made plans", async ({ page }) => {
   await sheet.locator("#admit-phone").fill(mobile());
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
   await sheet.locator("#admit-name").fill("Desk Admit");
+  await sheet.getByRole("checkbox", { name: /कागज़ बाद में देंगे/ }).click();
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
   await expect(sheet.getByRole("radio", { name: /Morning Monthly/ })).toBeVisible();
   await expect(sheet.getByRole("radio", { name: /अपनी मर्ज़ी से तय करें/ })).toHaveCount(0);
@@ -70,6 +72,10 @@ test("a student ticks Morning + Evening on the QR form and the owner approves wi
   await student.getByRole("checkbox", { name: /Morning/ }).click();
   await student.getByRole("checkbox", { name: /Evening/ }).click();
   await expect(student.getByRole("checkbox", { checked: true })).toHaveCount(2);
+  await student.locator("#j-guardian").fill("9876509876");
+  await student.locator('input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  await student.locator('input[type=file][capture="environment"]').setInputFiles(TINY_PNG);
+  await expect(student.getByText("आधार जुड़ गया")).toBeVisible({ timeout: 15_000 });
   await student.getByRole("button", { name: "भेजें" }).click();
   await expect(student.getByText("धन्यवाद, Two!")).toBeVisible();
 

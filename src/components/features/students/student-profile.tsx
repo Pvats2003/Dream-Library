@@ -53,6 +53,7 @@ import {
 } from "@/lib/dates";
 import type { StudentProfile as Profile } from "@/lib/data/student";
 import { formatINR } from "@/lib/money";
+import { PapersCard } from "./papers-card";
 import { formatMobile, phoneDigits } from "@/lib/phone";
 
 type Tab = "overview" | "payments" | "attendance" | "notes" | "history";
@@ -64,7 +65,9 @@ export function StudentProfileView({
   canMarkLeft,
   canReverse,
   pay,
+  libraryId,
 }: {
+  libraryId: string;
   s: Profile;
   today: string;
   timezone: string;
@@ -208,6 +211,17 @@ export function StudentProfileView({
         <p className="mt-4 rounded-[12px] bg-surface-2 px-4 py-3 text-base text-text-2">
           {t("leftBanner")}
         </p>
+      ) : null}
+
+      {s.status !== "left" ? (
+        <PapersCard
+          studentId={s.id}
+          libraryId={libraryId}
+          hasPhoto={Boolean(s.photoUrl)}
+          hasAadhaar={Boolean(s.idProofUrl)}
+          hasGuardian={Boolean(s.guardianPhone)}
+          onAddGuardian={() => setSheet("edit")}
+        />
       ) : null}
 
       {/* Current plan */}

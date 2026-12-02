@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CircleCheck, Loader2, QrCode, UserPlus } from "lucide-react";
+import { AlertCircle, CircleCheck, IdCard, Loader2, QrCode, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -116,10 +116,19 @@ export function RequestsInbox({ requests, data, existingPhones }: { requests: Jo
           {items.map(({ request: r, proposal: p }) => (
             <li key={r.id} className="rounded-[18px] border border-border/70 bg-surface shadow-sm p-4">
               <div className="flex items-start gap-3">
-                <Avatar name={r.name} />
+                <Avatar name={r.name} src={r.photoUrl} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-semibold">{r.name}</p>
-                  <p className="text-sm text-text-2 tabular">{formatMobile(r.phone)}</p>
+                  <p className="text-sm text-text-2 tabular">
+                    {formatMobile(r.phone)}
+                    {r.guardianPhone ? ` · ${t("guardianShort", { phone: formatMobile(r.guardianPhone) })}` : ""}
+                  </p>
+                  {r.aadhaarUrl ? (
+                    <a href={r.aadhaarUrl} target="_blank" rel="noopener" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand">
+                      <IdCard className="size-4" aria-hidden />
+                      {t("seeAadhaar")}
+                    </a>
+                  ) : null}
                   <p className="mt-1 text-sm text-text-2">
                     {[shiftName(r.shiftIds), r.seatLabel ? t("seatSaid", { label: r.seatLabel }) : null, r.lastPaidOn ? t("paidOn", { date: formatDay(r.lastPaidOn, locale) }) : null]
                       .filter(Boolean)

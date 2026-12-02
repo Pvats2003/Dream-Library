@@ -70,6 +70,26 @@ export async function updateStudent(input: UpdateStudentInput): Promise<Result> 
   return { ok: true };
 }
 
+/** Photo / Aadhaar added after admission ("कागज़ बाकी"). */
+export async function setStudentPapers(id: string, input: { photoPath?: string; idProofPath?: string }): Promise<Result> {
+  const v = z
+    .object({ id: z.uuid(), photoPath: z.string().max(200).optional(), idProofPath: z.string().max(200).optional() })
+    .safeParse({ id, ...input });
+  if (!v.success || (!v.data.photoPath && !v.data.idProofPath)) return { ok: false, error: "invalid" };
+  const { membership } = await requireLibrary();
+  // Files must be in this library's own folder.
+  for (const p of [v.data.photoPath, v.data.idProofPath]) if (p && !p.startsWith(`${membership.libraryId}/`)) return { ok: false, error: "invalid" };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("students")
+    .update({ ...(v.data.photoPath ? { photo_path: v.data.photoPath } : {}), ...(v.data.idProofPath ? { id_proof_path: v.data.idProofPath } : {}) })
+    .eq("id", v.data.id)
+    .eq("library_id", membership.libraryId);
+  if (error) return { ok: false, error: "failed" };
+  refresh(v.data.id);
+  return { ok: true };
+}
+
 export async function saveNotes(id: string, notes: string): Promise<Result> {
   const v = z.object({ id: z.uuid(), notes: z.string().max(2000) }).safeParse({ id, notes });
   if (!v.success) return { ok: false, error: "invalid" };

@@ -168,7 +168,8 @@
     "emptyBody": "Add your first student, or share the QR poster so students can fill in their own details.",
     "emptyAction": "Add a new student",
     "pickOne": "Pick a student from the list",
-    "pickOneBody": "Their seat, plan, fees and attendance open here."
+    "pickOneBody": "Their seat, plan, fees and attendance open here.",
+    "papersPending": "Papers pending"
   },
   "fees": {
     "title": "Fees",
@@ -396,7 +397,19 @@
     "lockerHint": "{fee} a month, added to the fee",
     "lockerNumber": "Locker number",
     "lockerNumberHint": "e.g. L5 (optional)",
-    "lockerBreakdown": "Plan {plan} + locker {locker}"
+    "lockerBreakdown": "Plan {plan} + locker {locker}",
+    "guardianLabel": "Parent / family member's number",
+    "guardianHint": "e.g. father's or mother's mobile",
+    "guardianInvalid": "The family number must be 10 digits",
+    "missGuardian": "family number",
+    "missPhoto": "photo",
+    "missAadhaar": "Aadhaar photo",
+    "papersMissing": "{list} still missing. Add them, or choose \"Papers later\".",
+    "papersLater": "Papers later",
+    "papersLaterHint": "The student is marked \"Papers pending\"; add them later from the profile",
+    "aadhaarLabel": "Aadhaar card",
+    "takeAadhaar": "Photo of Aadhaar",
+    "aadhaarDone": "Aadhaar added"
   },
   "profile": {
     "back": "Students",
@@ -504,7 +517,16 @@
     "reversedLabel": "Cancelled: {reason}",
     "customPlan": "Own terms",
     "locker": "Locker",
-    "lockerWith": "Locker {label}"
+    "lockerWith": "Locker {label}",
+    "papersTitle": "Papers pending",
+    "needGuardian": "Family member's number",
+    "needPhoto": "Student's photo",
+    "needAadhaar": "Photo of Aadhaar card",
+    "paperAdd": "Add",
+    "paperDone": "Done",
+    "photoAdded": "Photo added",
+    "aadhaarAdded": "Aadhaar added",
+    "uploadFailed": "Couldn't add the photo, try again"
   },
   "setup": {
     "stepOf": "Step {step} of {total}",
@@ -644,7 +666,21 @@
     "badLinkTitle": "This link isn't working",
     "badLinkBody": "Ask the library for a new QR code or link.",
     "privacy": "Only the library can see your details.",
-    "shiftMany": "Come in more than one shift? Tick them all, e.g. Morning + Evening."
+    "shiftMany": "Come in more than one shift? Tick them all, e.g. Morning + Evening.",
+    "guardian": "Parent / family member's number",
+    "guardianHint": "Father's or mother's mobile",
+    "photo": "Your photo",
+    "aadhaar": "Aadhaar card",
+    "takePhoto": "Take photo",
+    "takeAadhaar": "Photo of Aadhaar",
+    "aadhaarDone": "Aadhaar added",
+    "change": "Change",
+    "uploading": "Sending…",
+    "papersPrivate": "Only the library can see your photo and Aadhaar.",
+    "guardianRequired": "Enter a 10-digit family member's number",
+    "photoRequired": "Take your photo",
+    "aadhaarRequired": "Take a photo of your Aadhaar card",
+    "uploadFailed": "The photo didn't send, check internet and try again"
   },
   "joinShare": {
     "title": "Students fill in their details",
@@ -717,7 +753,9 @@
     "emptyAction": "See the QR poster",
     "customOption": "Set it yourself…",
     "askedShifts": "Student picked: {shifts}. There's no ready-made plan for this — set the fee and timing yourself.",
-    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee."
+    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee.",
+    "guardianShort": "Family {phone}",
+    "seeAadhaar": "See Aadhaar"
   },
   "receipt": {
     "title": "Fee receipt",
@@ -1012,5 +1050,15 @@
     },
     "moreHint": "Profit, expenses and how months compare",
     "notReady": "This page is being set up and will open shortly."
+  },
+  "install": {
+    "title": "Put the app on your phone",
+    "body": "An icon on your home screen that opens in one tap — no browser",
+    "button": "Install app",
+    "notNow": "Not now",
+    "ios1": "In Safari, tap the Share button",
+    "ios2": "Choose \"Add to Home Screen\"",
+    "shareIcon": "Share button",
+    "otherBrowsers": "If the button doesn't work, open Chrome's menu (⋮) and choose \"Install app\" or \"Add to Home screen\"."
   }
 }

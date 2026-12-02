@@ -228,6 +228,7 @@ export async function admitStudent(input: AdmitInput): Promise<AdmitResult> {
               exam_target: v.examTarget,
               photo_path: v.photoPath,
               id_proof_path: v.idProofPath,
+              guardian_phone: v.guardianPhone,
               source: "walk_in",
             },
             deposit: v.depositPaise > 0 ? { amount_paise: v.depositPaise, method: v.depositMethod } : null,

@@ -18,6 +18,7 @@ test("a student takes a locker: ₹100 is added to the fee and shown on their pr
   await sheet.locator("#admit-phone").fill(mobile());
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
   await sheet.locator("#admit-name").fill("Locker Student");
+  await sheet.getByRole("checkbox", { name: /कागज़ बाद में देंगे/ }).click();
   await sheet.getByRole("button", { name: "आगे बढ़ें" }).click();
 
   await sheet.getByRole("radio", { name: /Morning Monthly/ }).click();

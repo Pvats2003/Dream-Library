@@ -149,14 +149,14 @@ isOneToOne: false
                   ]
                 },"join_requests": {
                   Row: {
-                    "created_at": string,"exam_target": string | null,"gender": Database["public"]['Enums']["gender"] | null,"id": string,"last_paid_on": string | null,"library_id": string,"name": string,"phone": string,"reviewed_at": string | null,"reviewed_by": string | null,"seat_label": string | null,"shift_id": string | null,"shift_ids": (string)[],"source": string,"status": Database["public"]['Enums']["join_request_status"],"student_id": string | null,"updated_at": string
+                    "created_at": string,"exam_target": string | null,"gender": Database["public"]['Enums']["gender"] | null,"guardian_phone": string | null,"id": string,"id_proof_path": string | null,"last_paid_on": string | null,"library_id": string,"name": string,"phone": string,"photo_path": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"seat_label": string | null,"shift_id": string | null,"shift_ids": (string)[],"source": string,"status": Database["public"]['Enums']["join_request_status"],"student_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"exam_target"?: string | null,"gender"?: Database["public"]['Enums']["gender"] | null,"id"?: string,"last_paid_on"?: string | null,"library_id": string,"name": string,"phone": string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seat_label"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"source"?: string,"status"?: Database["public"]['Enums']["join_request_status"],"student_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"exam_target"?: string | null,"gender"?: Database["public"]['Enums']["gender"] | null,"guardian_phone"?: string | null,"id"?: string,"id_proof_path"?: string | null,"last_paid_on"?: string | null,"library_id": string,"name": string,"phone": string,"photo_path"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seat_label"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"source"?: string,"status"?: Database["public"]['Enums']["join_request_status"],"student_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"exam_target"?: string | null,"gender"?: Database["public"]['Enums']["gender"] | null,"id"?: string,"last_paid_on"?: string | null,"library_id"?: string,"name"?: string,"phone"?: string,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seat_label"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"source"?: string,"status"?: Database["public"]['Enums']["join_request_status"],"student_id"?: string | null,"updated_at"?: string
+                    "created_at"?: string,"exam_target"?: string | null,"gender"?: Database["public"]['Enums']["gender"] | null,"guardian_phone"?: string | null,"id"?: string,"id_proof_path"?: string | null,"last_paid_on"?: string | null,"library_id"?: string,"name"?: string,"phone"?: string,"photo_path"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"seat_label"?: string | null,"shift_id"?: string | null,"shift_ids"?: (string)[],"source"?: string,"status"?: Database["public"]['Enums']["join_request_status"],"student_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -606,6 +606,9 @@ isOneToOne: false
                            },
 "import_student":
 { Args: { "input": Json }; Returns: Json
+                           },
+"join_code_ok":
+{ Args: { "code": string }; Returns: boolean
                            },
 "mark_left":
 { Args: { "deposit_action": string,"note": string,"stu": string }; Returns: undefined

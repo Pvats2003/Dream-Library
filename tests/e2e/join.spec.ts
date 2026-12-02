@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { sendCode } from "./helpers";
+import { sendCode, TINY_PNG } from "./helpers";
 
 async function login(page: Page, phone: string) {
   await page.goto("/login");
@@ -24,6 +24,10 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await student.locator("#j-name").fill("QR Student");
   await student.locator("#j-phone").fill(phone);
   await student.getByRole("checkbox", { name: /Morning/ }).click();
+  await student.locator("#j-guardian").fill("9876509876");
+  await student.locator('input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  await student.locator('input[type=file][capture="environment"]').setInputFiles(TINY_PNG);
+  await expect(student.getByText("आधार जुड़ गया")).toBeVisible({ timeout: 15_000 });
   await student.getByRole("button", { name: "भेजें" }).click();
   await expect(student.getByText("धन्यवाद, QR!")).toBeVisible();
 
@@ -31,6 +35,9 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await page.goto("/students/requests");
   const card = page.locator("li", { hasText: "QR Student" });
   await expect(card.getByText("फीस की तारीख नहीं बताई").first()).toBeVisible();
+  // The papers they sent are there to check before approving.
+  await expect(card.getByRole("link", { name: "आधार देखें" })).toBeVisible();
+  await expect(card.getByText(/घरवाले 98765 09876/)).toBeVisible();
   await card.getByRole("button", { name: "देखें और पक्का करें" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "पक्का करें" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);

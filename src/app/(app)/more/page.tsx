@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { signOut } from "@/actions/auth";
 import { LogoMark } from "@/components/brand/logo";
 import { FeedbackSwitch, LanguageSwitch, LibrarySwitch, ThemeSwitch } from "@/components/features/preferences";
+import { InstallAppLazy as InstallApp } from "@/components/features/install/install-lazy";
 import { PageHeader } from "@/components/patterns/page-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -47,6 +48,8 @@ export default async function MorePage() {
           </p>
         </div>
       </Card>
+
+      <InstallApp />
 
       {viewer.memberships.length > 1 ? (
         <Section title={t("switchLibrary")}>

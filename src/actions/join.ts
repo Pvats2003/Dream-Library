@@ -15,6 +15,9 @@ const schema = z.object({
   seatLabel: z.string().trim().max(12),
   lastPaidOn: z.union([z.iso.date(), z.literal("")]),
   examTarget: z.string().trim().max(60),
+  guardianPhone: z.string(),
+  photoPath: z.string().max(200).nullable(),
+  idProofPath: z.string().max(200).nullable(),
 });
 
 /** Public: a student sends their own details. No login needed. */
@@ -24,6 +27,8 @@ export async function submitJoin(input: z.input<typeof schema>): Promise<JoinRes
   if (!v.data.name) return { ok: false, error: "nameRequired" };
   const phone = normalizeIndianMobile(v.data.phone);
   if (!phone) return { ok: false, error: "invalidPhone" };
+  const guardian = v.data.guardianPhone ? normalizeIndianMobile(v.data.guardianPhone) : null;
+  if (v.data.guardianPhone && !guardian) return { ok: false, error: "invalidPhone" };
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_join_request", {
     code: v.data.code,
@@ -35,6 +40,9 @@ export async function submitJoin(input: z.input<typeof schema>): Promise<JoinRes
       seat_label: v.data.seatLabel,
       last_paid_on: v.data.lastPaidOn,
       exam_target: v.data.examTarget,
+      guardian_phone: guardian,
+      photo_path: v.data.photoPath,
+      id_proof_path: v.data.idProofPath,
     },
   });
   if (error) {

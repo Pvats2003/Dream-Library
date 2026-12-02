@@ -36,3 +36,11 @@ export async function uploadStudentFile(libraryId: string, blob: Blob, kind: "ph
   if (error) throw error;
   return path;
 }
+
+/** QR form (not logged in): upload into the library's join folder by its link code. */
+export async function uploadJoinFile(code: string, blob: Blob, kind: "photo" | "id"): Promise<string> {
+  const path = `join/${code.toLowerCase()}/${kind}-${crypto.randomUUID()}.webp`;
+  const { error } = await getBrowserClient().storage.from("student-files").upload(path, blob, { contentType: "image/webp" });
+  if (error) throw error;
+  return path;
+}
