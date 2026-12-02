@@ -34,6 +34,8 @@ export const admitSchema = z
     terms: termsSchema.nullable().default(null),
     startDate: z.iso.date(),
     seatId: z.uuid().nullable(),
+    /** Optional locker for this period (number is optional too). */
+    locker: z.object({ wanted: z.boolean(), label: z.string().trim().max(20).nullable() }).default({ wanted: false, label: null }),
     discountPaise: z.number().int().min(0).default(0),
     discountReason: z.string().trim().max(200).nullable(),
     payment: z

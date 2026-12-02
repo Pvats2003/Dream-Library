@@ -46,7 +46,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
       ? all((a, b) =>
           supabase
             .from("subscriptions")
-            .select("id, student_id, plan_id, seat_id, shift_ids, time_blocks, start_date, end_date, price_paise, discount_paise, discount_reason, status")
+            .select("id, student_id, plan_id, seat_id, shift_ids, time_blocks, start_date, end_date, price_paise, discount_paise, discount_reason, status, has_locker, locker_label, locker_fee_paise")
             .eq("library_id", libraryId)
             .order("start_date")
             .range(a, b),
@@ -166,6 +166,8 @@ export async function buildExport(libraryId: string, timezone: string, today: st
         { header: t("col.from"), type: "date" },
         { header: t("col.to"), type: "date" },
         { header: t("col.price"), type: "money" },
+        { header: t("col.locker"), type: "text" },
+        { header: t("col.lockerFee"), type: "money" },
         { header: t("col.discount"), type: "money" },
         { header: t("col.discountReason"), type: "text", width: 20 },
         { header: t("col.status"), type: "text" },
@@ -181,6 +183,8 @@ export async function buildExport(libraryId: string, timezone: string, today: st
           s.start_date,
           s.end_date,
           rupees(s.price_paise),
+          s.has_locker ? s.locker_label || t("yes") : null,
+          s.has_locker ? rupees(s.locker_fee_paise) : null,
           rupees(s.discount_paise),
           s.discount_reason,
           label("planStatus", s.status),

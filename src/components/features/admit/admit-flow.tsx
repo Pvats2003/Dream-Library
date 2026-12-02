@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Camera, CircleCheck, IdCard, Loader2, MessageCircle, RefreshCw, SlidersHorizontal, Star, UserRound } from "lucide-react";
+import { ArrowLeft, Camera, Check, CircleCheck, IdCard, KeyRound, Loader2, MessageCircle, RefreshCw, SlidersHorizontal, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -76,6 +76,8 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
   const [method, setMethod] = useState<Method>("upi");
   const [deposit, setDeposit] = useState<"yes" | "no">("yes");
   const [discountOn, setDiscountOn] = useState(false);
+  const [lockerOn, setLockerOn] = useState(false);
+  const [lockerLabel, setLockerLabel] = useState("");
   const [discountPaise, setDiscountPaise] = useState<number | null>(null);
   const [discountReason, setDiscountReason] = useState("");
   const [result, setResult] = useState<Extract<AdmitResult, { ok: true }> | null>(null);
@@ -105,6 +107,8 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     setMethod("upi");
     setDeposit("yes");
     setDiscountOn(false);
+    setLockerOn(false);
+    setLockerLabel("");
     setDiscountPaise(null);
     setDiscountReason("");
     setResult(null);
@@ -219,7 +223,12 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     });
   }, [data, want, seatsForCheck, gender, existing]);
 
-  const feePaise = chosen ? chosen.pricePaise : 0;
+  // Locker: the monthly fee for each month of the plan (a day plan counts per 30 days).
+  const lockerPaise =
+    chosen && lockerOn && data && data.lockerFeePaise > 0
+      ? data.lockerFeePaise * ("months" in chosen.duration && chosen.duration.months ? chosen.duration.months : Math.ceil((chosen.duration.days ?? 30) / 30))
+      : 0;
+  const feePaise = chosen ? chosen.pricePaise + lockerPaise : 0;
   const discount = discountOn ? Math.min(discountPaise ?? 0, feePaise) : 0;
   const due = feePaise - discount;
   const paying = payChoice === "full" ? due : payChoice === "part" ? (partPaise ?? 0) : 0;
@@ -275,6 +284,10 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
     setMode("renew");
     setName(existing.name);
     setGender(existing.gender);
+    if (existing.locker) {
+      setLockerOn(true);
+      setLockerLabel(existing.locker.label ?? "");
+    }
     if (existing.customTerms) setSamePrev(true);
     else if (existing.planId && data?.plans.some((p) => p.id === existing.planId)) setPlanId(existing.planId);
     setDeposit("no");
@@ -313,6 +326,7 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
             : null,
         startDate: effectiveStart,
         seatId: seatId ?? null,
+        locker: { wanted: lockerPaise > 0, label: lockerPaise > 0 ? lockerLabel.trim() || null : null },
         discountPaise: discount,
         discountReason: discount > 0 ? discountReason.trim() : null,
         payment: paying > 0 ? { amountPaise: paying, method, reference: null } : null,
@@ -647,6 +661,15 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
                   </div>
                 ) : null}
               </div>
+              {data.lockerFeePaise > 0 ? (
+                <LockerChoice
+                  on={lockerOn}
+                  label={lockerLabel}
+                  feePaise={data.lockerFeePaise}
+                  onToggle={() => setLockerOn((v) => !v)}
+                  onLabel={setLockerLabel}
+                />
+              ) : null}
               {mode === "new" || !existing?.endDate || existing.endDate < addDays(data.today, -1) ? (
                 <div>
                   <p className="mb-2 text-sm font-semibold text-text-2">{t("startLabel")}</p>
@@ -714,9 +737,16 @@ export function AdmitFlow({ open, onOpenChange, prefill }: { open: boolean; onOp
 
           {step === "pay" && chosen ? (
             <section className="space-y-5">
-              <div className="flex items-baseline justify-between rounded-[14px] bg-surface-2 px-4 py-3">
-                <span className="text-base text-text-2">{t("feeFor", { plan: chosenLabel })}</span>
-                <span className="text-2xl font-bold tabular">{formatINR(due)}</span>
+              <div className="rounded-[14px] bg-surface-2 px-4 py-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-base text-text-2">{t("feeFor", { plan: chosenLabel })}</span>
+                  <span className="text-2xl font-bold tabular">{formatINR(due)}</span>
+                </div>
+                {lockerPaise > 0 ? (
+                  <p className="mt-1 text-[15px] text-text-2 tabular">
+                    {t("lockerBreakdown", { plan: formatINR(chosen.pricePaise), locker: formatINR(lockerPaise) })}
+                  </p>
+                ) : null}
               </div>
               <ChoiceGroup
                 label={t("payTitle")}
@@ -1126,5 +1156,49 @@ function DoneStep({
         </Link>
       </div>
     </section>
+  );
+}
+
+/** Optional locker: a tick card, with an optional locker number. */
+function LockerChoice({
+  on,
+  label,
+  feePaise,
+  onToggle,
+  onLabel,
+}: {
+  on: boolean;
+  label: string;
+  feePaise: number;
+  onToggle: () => void;
+  onLabel: (v: string) => void;
+}) {
+  const t = useTranslations("admit");
+  return (
+    <div className={cn("rounded-[16px] border p-3", on ? "border-brand bg-brand-soft/60" : "border-border-strong bg-surface")}>
+      <button type="button" role="checkbox" aria-checked={on} onClick={onToggle} className="flex min-h-12 w-full items-center gap-3 text-left">
+        <span className={cn("grid size-6 shrink-0 place-items-center rounded-[7px] border-2", on ? "border-brand bg-brand text-brand-fg" : "border-border-input")} aria-hidden>
+          {on ? <Check className="size-4" strokeWidth={3} /> : null}
+        </span>
+        <KeyRound className="size-5 shrink-0 text-accent-fg" aria-hidden />
+        <span className="flex-1">
+          <span className="block text-base font-semibold">{t("lockerTitle")}</span>
+          <span className="block text-[15px] text-text-2">{t("lockerHint", { fee: formatINR(feePaise) })}</span>
+        </span>
+      </button>
+      {on ? (
+        <label className="mt-2 flex items-center gap-3 pl-9">
+          <span className="text-[15px] text-text-2">{t("lockerNumber")}</span>
+          <Input
+            value={label}
+            maxLength={20}
+            onChange={(e) => onLabel(e.target.value)}
+            placeholder={t("lockerNumberHint")}
+            className="h-12 max-w-40 text-base"
+            aria-label={t("lockerNumber")}
+          />
+        </label>
+      ) : null}
+    </div>
   );
 }

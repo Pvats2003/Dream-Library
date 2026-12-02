@@ -160,12 +160,13 @@ export async function savePlans(plans: z.input<typeof plansSchema>): Promise<Set
   return inUse ? { ok: true, warning: "inUse" } : { ok: true };
 }
 
-export async function savePaymentDetails(input: { upiId: string; whatsapp: string; depositPaise: number }): Promise<SetupResult> {
+export async function savePaymentDetails(input: { upiId: string; whatsapp: string; depositPaise: number; lockerFeePaise: number }): Promise<SetupResult> {
   const v = z
     .object({
       upiId: z.string().trim().max(256).refine((u) => u === "" || /^[A-Za-z0-9._-]{2,200}@[A-Za-z]{2,64}$/.test(u)),
       whatsapp: z.string().trim(),
       depositPaise: z.number().int().min(0).max(10_000_000),
+      lockerFeePaise: z.number().int().min(0).max(1_000_000),
     })
     .safeParse(input);
   if (!v.success) return { ok: false, error: "invalid" };
@@ -175,7 +176,7 @@ export async function savePaymentDetails(input: { upiId: string; whatsapp: strin
   if (!membership) return { ok: false, error: "noPermission" };
   const supabase = await createClient();
   const { data: lib } = await supabase.from("libraries").select("settings").eq("id", membership.libraryId).single();
-  const settings = { ...((lib?.settings as Record<string, unknown>) ?? {}), deposit_paise: v.data.depositPaise };
+  const settings = { ...((lib?.settings as Record<string, unknown>) ?? {}), deposit_paise: v.data.depositPaise, locker_fee_paise: v.data.lockerFeePaise };
   const { error } = await supabase
     .from("libraries")
     .update({ upi_id: v.data.upiId || null, whatsapp_number: wa, settings })

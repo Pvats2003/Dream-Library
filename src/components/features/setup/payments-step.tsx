@@ -8,12 +8,13 @@ import { MoneyInput } from "@/components/ui/choice";
 import { Input } from "@/components/ui/input";
 import { Field, StepShell } from "./step-shell";
 
-export function PaymentsStep({ initial }: { initial: { upiId: string; whatsapp: string; depositPaise: number } }) {
+export function PaymentsStep({ initial }: { initial: { upiId: string; whatsapp: string; depositPaise: number; lockerFeePaise: number } }) {
   const t = useTranslations("setup");
   const router = useRouter();
   const [upi, setUpi] = useState(initial.upiId);
   const [wa, setWa] = useState(initial.whatsapp);
   const [deposit, setDeposit] = useState<number | null>(initial.depositPaise);
+  const [locker, setLocker] = useState<number | null>(initial.lockerFeePaise);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const upiValid = upi.trim() === "" || /^[A-Za-z0-9._-]{2,200}@[A-Za-z]{2,64}$/.test(upi.trim());
@@ -27,7 +28,7 @@ export function PaymentsStep({ initial }: { initial: { upiId: string; whatsapp: 
       canSave={upiValid}
       onSave={() =>
         start(async () => {
-          const res = await savePaymentDetails({ upiId: upi, whatsapp: wa, depositPaise: deposit ?? 0 });
+          const res = await savePaymentDetails({ upiId: upi, whatsapp: wa, depositPaise: deposit ?? 0, lockerFeePaise: locker ?? 0 });
           if (!res.ok) return setError(res.error === "invalid" ? t("invalidPhone") : t("errFailed"));
           router.push("/setup/staff");
         })
@@ -45,6 +46,9 @@ export function PaymentsStep({ initial }: { initial: { upiId: string; whatsapp: 
         </Field>
         <Field label={t("deposit")} htmlFor="deposit" hint={t("depositHint")}>
           <MoneyInput id="deposit" valuePaise={deposit} onChange={setDeposit} />
+        </Field>
+        <Field label={t("lockerFee")} htmlFor="locker-fee" hint={t("lockerFeeHint")}>
+          <MoneyInput id="locker-fee" valuePaise={locker} onChange={setLocker} />
         </Field>
       </div>
     </StepShell>

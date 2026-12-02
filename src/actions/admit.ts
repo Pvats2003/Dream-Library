@@ -16,6 +16,8 @@ export type AdmitData = {
   today: string;
   canDiscount: boolean;
   depositPaise: number;
+  /** Monthly locker fee; 0 = this library doesn't offer lockers. */
+  lockerFeePaise: number;
   upiId: string | null;
   welcome: { hi: string; en: string };
   plans: { id: string; name: string; shiftIds: string[]; blocks: Block[]; months: number | null; days: number | null; pricePaise: number }[];
@@ -61,7 +63,7 @@ export async function getAdmitData(): Promise<AdmitData> {
     list.push({ blocks: parseBlocks(s.time_blocks), startDate: s.start_date, endDate: s.end_date, studentId: s.student_id });
     bookings.set(s.seat_id!, list);
   }
-  const settings = (library.data!.settings ?? {}) as { deposit_paise?: number };
+  const settings = (library.data!.settings ?? {}) as { deposit_paise?: number; locker_fee_paise?: number };
   const tpl = library.data!.message_templates ?? [];
   const welcome = {
     hi: tpl.find((t) => t.locale === "hi")?.body ?? DEFAULT_TEMPLATES.find((t) => t.key === "welcome" && t.locale === "hi")!.body,
@@ -74,6 +76,7 @@ export async function getAdmitData(): Promise<AdmitData> {
     today,
     canDiscount: membership.permissions.can_discount,
     depositPaise: settings.deposit_paise ?? 0,
+    lockerFeePaise: settings.locker_fee_paise ?? 10000,
     upiId: library.data!.upi_id,
     welcome,
     plans: plans.data!.map((p) => ({
@@ -110,6 +113,8 @@ export type ExistingStudent = {
   seatLabel: string | null;
   planId: string | null;
   endDate: string | null;
+  /** Their locker last period (renewal keeps it unless changed). */
+  locker: { label: string | null } | null;
   /** The last period's terms, when the owner had set them by hand (renewal keeps them). */
   customTerms: { shiftIds: string[]; blocks: Block[]; months: number | null; days: number | null; pricePaise: number } | null;
 };
@@ -130,7 +135,7 @@ export async function lookupStudent(rawPhone: string): Promise<{ ok: false } | {
   if (!s) return { ok: true, phone: parsed.data, existing: null };
   const { data: sub } = await supabase
     .from("subscriptions")
-    .select("plan_id, seat_id, start_date, end_date, is_custom, shift_ids, time_blocks, duration_months, duration_days, price_paise, seat:seats(label)")
+    .select("plan_id, seat_id, start_date, end_date, is_custom, shift_ids, time_blocks, duration_months, duration_days, price_paise, has_locker, locker_label, seat:seats(label)")
     .eq("student_id", s.id)
     .neq("status", "cancelled")
     .order("end_date", { ascending: false })
@@ -149,6 +154,7 @@ export async function lookupStudent(rawPhone: string): Promise<{ ok: false } | {
       seatLabel: sub?.seat?.label ?? null,
       planId: sub?.plan_id ?? null,
       endDate: sub?.end_date ?? null,
+      locker: sub?.has_locker ? { label: sub.locker_label } : null,
       customTerms:
         sub && sub.is_custom
           ? {
@@ -201,6 +207,7 @@ export async function admitStudent(input: AdmitInput): Promise<AdmitResult> {
       : v.planId
         ? { plan_id: v.planId }
         : {}), // renewal with neither: the server repeats last period's deal
+    locker: { wanted: v.locker.wanted, label: v.locker.label },
     seat_id: v.seatId,
     start_date: v.startDate,
     discount_paise: v.discountPaise,
@@ -243,10 +250,15 @@ export async function admitStudent(input: AdmitInput): Promise<AdmitResult> {
     // Same admit sent twice (weak internet): report what was saved the first time.
     const { data: sub } = await supabase
       .from("subscriptions")
-      .select("start_date, end_date, price_paise, discount_paise")
+      .select("start_date, end_date, price_paise, locker_fee_paise, discount_paise")
       .eq("id", String(r.subscription_id))
       .single();
-    r = { ...r, start_date: sub?.start_date ?? null, end_date: sub?.end_date ?? null, amount_due_paise: sub ? sub.price_paise - sub.discount_paise : 0 };
+    r = {
+      ...r,
+      start_date: sub?.start_date ?? null,
+      end_date: sub?.end_date ?? null,
+      amount_due_paise: sub ? sub.price_paise + sub.locker_fee_paise - sub.discount_paise : 0,
+    };
   }
   for (const p of ["/today", "/seats", "/students", "/fees"]) revalidatePath(p);
   revalidatePath(`/students/${r.student_id}`);

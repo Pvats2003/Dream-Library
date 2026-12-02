@@ -91,7 +91,8 @@
     "seeAll": "See all {count}",
     "allDoneTitle": "All of this week's fees are in",
     "allDoneBody": "Nobody owes anything right now. Well done!",
-    "shiftsTitle": "Seats free in each shift"
+    "shiftsTitle": "Seats free in each shift",
+    "monthHisab": "This month's accounts"
   },
   "seats": {
     "title": "Seats",
@@ -236,7 +237,11 @@
     "alreadyPaid": "Already paid",
     "later": "Remind later",
     "profile": "Profile",
-    "laterShort": "Later"
+    "laterShort": "Later",
+    "tabNow": "Due now",
+    "tabWeek": "This week",
+    "tabEnding": "Plans ending",
+    "tabEmpty": "Nobody here right now."
   },
   "more": {
     "title": "More",
@@ -386,7 +391,12 @@
     "samePrev": "Same as last time",
     "nMonths": "{count, plural, one {1 month} other {# months}}",
     "nDays": "{count, plural, one {1 day} other {# days}}",
-    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee."
+    "errNoCustom": "Only the owner (or staff allowed to give discounts) can set their own fee.",
+    "lockerTitle": "Wants a locker?",
+    "lockerHint": "{fee} a month, added to the fee",
+    "lockerNumber": "Locker number",
+    "lockerNumberHint": "e.g. L5 (optional)",
+    "lockerBreakdown": "Plan {plan} + locker {locker}"
   },
   "profile": {
     "back": "Students",
@@ -492,7 +502,9 @@
     "reverseConfirm": "Yes, cancel it",
     "reversed": "Payment cancelled",
     "reversedLabel": "Cancelled: {reason}",
-    "customPlan": "Own terms"
+    "customPlan": "Own terms",
+    "locker": "Locker",
+    "lockerWith": "Locker {label}"
   },
   "setup": {
     "stepOf": "Step {step} of {total}",
@@ -601,7 +613,9 @@
     "staffEmail": "Gmail (for login)",
     "staffEmailHint": "e.g. name@gmail.com",
     "invalidEmail": "Enter a correct Gmail address, e.g. name@gmail.com",
-    "staffNeedOne": "Enter a Gmail or a mobile number (at least one)"
+    "staffNeedOne": "Enter a Gmail or a mobile number (at least one)",
+    "lockerFee": "Locker fee (per month)",
+    "lockerFeeHint": "Added to the fee of students who take a locker. Set 0 if you have no lockers."
   },
   "join": {
     "title": "Fill in your details",
@@ -910,7 +924,9 @@
       "in": "Came in",
       "out": "Left",
       "hall": "Hall",
-      "seatOpen": "In use?"
+      "seatOpen": "In use?",
+      "locker": "Locker",
+      "lockerFee": "Locker fee"
     },
     "gender": {
       "male": "Boy",
@@ -950,5 +966,50 @@
       "other": "Other"
     },
     "csvLabel": "Download {part} as CSV"
+  },
+  "hisab": {
+    "title": "Accounts",
+    "ownerOnly": "Only people allowed to see earnings can open this page.",
+    "soFar": "(so far)",
+    "profit": "Profit this month",
+    "loss": "Loss this month",
+    "moreThanLast": "{amount} more than last month",
+    "lessThanLast": "{amount} less than last month",
+    "sameAsLast": "Same as last month",
+    "in": "In (fees)",
+    "out": "Out (expenses)",
+    "spentTitle": "Expenses",
+    "spentTotal": "Total {amount}",
+    "add": "Add expense",
+    "noSpend": "No expenses written for this month. Add rent, electricity and salaries to see the real profit.",
+    "entries": "{count, plural, one {See # entry} other {See # entries}}",
+    "remove": "Remove {what} {amount}",
+    "removeConfirm": "Remove this expense?",
+    "removed": "Expense removed",
+    "trendTitle": "Six months",
+    "trendHint": "Tap a month to open it",
+    "students": "{count, plural, one {# student this month} other {# students this month}}",
+    "studentsLast": "{count} last month",
+    "addTitle": "Add expense",
+    "close": "Close",
+    "save": "Save expense",
+    "amount": "How much?",
+    "forWhat": "For what?",
+    "date": "When?",
+    "note": "Note (optional)",
+    "noteHint": "e.g. November bill",
+    "needAmountAndKind": "Choose the amount and what it was for",
+    "errFailed": "Couldn't save, try again",
+    "added": "{what} {amount} added",
+    "deleteDigit": "Delete a digit",
+    "cat": {
+      "rent": "Rent",
+      "electricity": "Electricity",
+      "salary": "Salaries",
+      "internet": "Internet",
+      "maintenance": "Repairs / cleaning",
+      "other": "Other"
+    },
+    "moreHint": "Profit, expenses and how months compare"
   }
 }

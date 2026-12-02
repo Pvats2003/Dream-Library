@@ -33,6 +33,8 @@ export type StudentProfile = {
     pricePaise: number;
     discountPaise: number;
     discountReason: string | null;
+    /** Locker for this period, if they took one ("" when no number was given). */
+    locker: { label: string; feePaise: number } | null;
   }[];
   pauseUntil: string | null;
   invoices: {
@@ -66,7 +68,7 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
     supabase.from("students").select("*").eq("library_id", libraryId).eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase
       .from("subscriptions")
-      .select("id, start_date, end_date, status, price_paise, discount_paise, discount_reason, time_blocks, shift_ids, is_custom, subscription_pauses(to_date), plan:plans(name), seat:seats(label)")
+      .select("id, start_date, end_date, status, price_paise, discount_paise, discount_reason, time_blocks, shift_ids, is_custom, has_locker, locker_label, locker_fee_paise, subscription_pauses(to_date), plan:plans(name), seat:seats(label)")
       .eq("library_id", libraryId)
       .eq("student_id", id)
       .order("start_date", { ascending: false }),
@@ -138,6 +140,7 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
         pricePaise: p.price_paise,
         discountPaise: p.discount_paise,
         discountReason: p.discount_reason,
+        locker: p.has_locker ? { label: p.locker_label ?? "", feePaise: p.locker_fee_paise } : null,
       };
     }),
     pauseUntil,

@@ -3,6 +3,7 @@
 import {
   IdCard,
   IndianRupee,
+  KeyRound,
   Receipt,
   Undo2,
   Loader2,
@@ -230,6 +231,12 @@ export function StudentProfileView({
               {current.shiftName ? `${current.shiftName} · ` : ""}
               {current.blocks.map(([a, b]) => `${formatMinutesShort(a, locale)} – ${formatMinutesShort(b, locale)}`).join(", ")}
             </p>
+            {current.locker ? (
+              <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[15px] font-medium text-text tabular">
+                <KeyRound className="size-4 text-accent-fg" aria-hidden />
+                {current.locker.label ? t("lockerWith", { label: current.locker.label }) : t("locker")} · {formatINR(current.locker.feePaise)}
+              </p>
+            ) : null}
             <p className="mt-2 text-base">
               {formatDay(current.startDate, locale)} –{" "}
               {formatDay(current.endDate, locale, { year: true })}

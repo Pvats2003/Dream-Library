@@ -91,7 +91,8 @@
     "seeAll": "सभी {count} देखें",
     "allDoneTitle": "इस हफ़्ते की पूरी फीस आ गई",
     "allDoneBody": "अभी किसी की फीस बाकी नहीं। बहुत बढ़िया!",
-    "shiftsTitle": "हर शिफ्ट में खाली सीट"
+    "shiftsTitle": "हर शिफ्ट में खाली सीट",
+    "monthHisab": "इस महीने का हिसाब"
   },
   "seats": {
     "title": "सीट",
@@ -236,7 +237,11 @@
     "alreadyPaid": "पहले दिए",
     "later": "बाद में याद दिलाएँ",
     "profile": "प्रोफ़ाइल",
-    "laterShort": "बाद में"
+    "laterShort": "बाद में",
+    "tabNow": "अभी बाकी",
+    "tabWeek": "इस हफ़्ते",
+    "tabEnding": "प्लान खत्म",
+    "tabEmpty": "यहाँ अभी कोई नहीं।"
   },
   "more": {
     "title": "और",
@@ -386,7 +391,12 @@
     "samePrev": "पिछली बार जैसा",
     "nMonths": "{count, plural, one {1 महीना} other {# महीने}}",
     "nDays": "{count, plural, one {1 दिन} other {# दिन}}",
-    "errNoCustom": "अपनी मर्ज़ी की फीस सिर्फ़ मालिक (या जिन्हें छूट देने की अनुमति है) तय कर सकते हैं।"
+    "errNoCustom": "अपनी मर्ज़ी की फीस सिर्फ़ मालिक (या जिन्हें छूट देने की अनुमति है) तय कर सकते हैं।",
+    "lockerTitle": "लॉकर चाहिए?",
+    "lockerHint": "{fee} हर महीने, फीस में जुड़ जाएगा",
+    "lockerNumber": "लॉकर नंबर",
+    "lockerNumberHint": "जैसे L5 (ज़रूरी नहीं)",
+    "lockerBreakdown": "प्लान {plan} + लॉकर {locker}"
   },
   "profile": {
     "back": "स्टूडेंट",
@@ -492,7 +502,9 @@
     "reverseConfirm": "हाँ, रद्द करें",
     "reversed": "पेमेंट रद्द हो गया",
     "reversedLabel": "रद्द किया: {reason}",
-    "customPlan": "अपनी मर्ज़ी का प्लान"
+    "customPlan": "अपनी मर्ज़ी का प्लान",
+    "locker": "लॉकर",
+    "lockerWith": "लॉकर {label}"
   },
   "setup": {
     "stepOf": "{total} में से {step}",
@@ -601,7 +613,9 @@
     "staffEmail": "Gmail (लॉगिन के लिए)",
     "staffEmailHint": "जैसे naam@gmail.com",
     "invalidEmail": "सही Gmail पता डालें, जैसे naam@gmail.com",
-    "staffNeedOne": "Gmail या मोबाइल नंबर में से कम से कम एक डालें"
+    "staffNeedOne": "Gmail या मोबाइल नंबर में से कम से कम एक डालें",
+    "lockerFee": "लॉकर फीस (हर महीने)",
+    "lockerFeeHint": "जो स्टूडेंट लॉकर लें, उनकी फीस में जुड़ेगी। लॉकर नहीं हैं तो 0 रखें।"
   },
   "join": {
     "title": "अपनी जानकारी भरें",
@@ -910,7 +924,9 @@
       "in": "आए",
       "out": "गए",
       "hall": "हॉल",
-      "seatOpen": "चालू है?"
+      "seatOpen": "चालू है?",
+      "locker": "लॉकर",
+      "lockerFee": "लॉकर फीस"
     },
     "gender": {
       "male": "लड़का",
@@ -950,5 +966,50 @@
       "other": "अन्य"
     },
     "csvLabel": "{part} की CSV फ़ाइल डाउनलोड करें"
+  },
+  "hisab": {
+    "title": "हिसाब",
+    "ownerOnly": "ये पन्ना सिर्फ़ वही देख सकते हैं जिन्हें कमाई देखने की अनुमति है।",
+    "soFar": "(अब तक)",
+    "profit": "इस महीने का मुनाफ़ा",
+    "loss": "इस महीने का घाटा",
+    "moreThanLast": "पिछले महीने से {amount} ज़्यादा",
+    "lessThanLast": "पिछले महीने से {amount} कम",
+    "sameAsLast": "पिछले महीने जितना",
+    "in": "आया (फीस)",
+    "out": "गया (खर्च)",
+    "spentTitle": "खर्च",
+    "spentTotal": "कुल {amount}",
+    "add": "खर्च जोड़ें",
+    "noSpend": "इस महीने का कोई खर्च नहीं लिखा। किराया, बिजली, तनख़्वाह जोड़ें, तभी सही मुनाफ़ा दिखेगा।",
+    "entries": "{count, plural, one {# एंट्री देखें} other {# एंट्री देखें}}",
+    "remove": "{what} {amount} हटाएँ",
+    "removeConfirm": "ये खर्च हटा दें?",
+    "removed": "खर्च हटा दिया",
+    "trendTitle": "छह महीने",
+    "trendHint": "किसी महीने पर टैप करें, उसका हिसाब खुलेगा",
+    "students": "{count, plural, one {इस महीने # स्टूडेंट} other {इस महीने # स्टूडेंट}}",
+    "studentsLast": "पिछले महीने {count}",
+    "addTitle": "खर्च जोड़ें",
+    "close": "बंद करें",
+    "save": "खर्च सेव करें",
+    "amount": "कितने रुपये?",
+    "forWhat": "किस चीज़ का?",
+    "date": "कब?",
+    "note": "नोट (ज़रूरी नहीं)",
+    "noteHint": "जैसे नवंबर का बिल",
+    "needAmountAndKind": "रकम और खर्च किस चीज़ का है, दोनों चुनें",
+    "errFailed": "सेव नहीं हो पाया, दोबारा कोशिश करें",
+    "added": "{what} {amount} जुड़ गया",
+    "deleteDigit": "एक अंक मिटाएँ",
+    "cat": {
+      "rent": "किराया",
+      "electricity": "बिजली",
+      "salary": "तनख़्वाह",
+      "internet": "इंटरनेट",
+      "maintenance": "मरम्मत / सफ़ाई",
+      "other": "और कुछ"
+    },
+    "moreHint": "मुनाफ़ा, खर्च और पिछले महीनों से तुलना"
   }
 }

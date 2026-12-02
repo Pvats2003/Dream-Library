@@ -79,10 +79,21 @@ export default async function TodayPage() {
               {s.can_see_money ? <CountUp value={s.collected_today ?? 0} money /> : <CountUp value={s.payments_today} />}
             </p>
           </div>
-          <p className="flex items-center gap-2 pb-1 text-base text-panel-fg-2">
-            <span className={cn("size-2.5 rounded-full", s.in_library_now > 0 ? "bg-panel-accent" : "bg-panel-fg-2/50")} aria-hidden />
-            {t("inLibraryNow", { count: s.in_library_now })}
-          </p>
+          <div className="flex flex-col items-start gap-2 pb-1 sm:items-end">
+            <p className="flex items-center gap-2 text-base text-panel-fg-2">
+              <span className={cn("size-2.5 rounded-full", s.in_library_now > 0 ? "bg-panel-accent" : "bg-panel-fg-2/50")} aria-hidden />
+              {t("inLibraryNow", { count: s.in_library_now })}
+            </p>
+            {membership.permissions.can_see_earnings ? (
+              <Link
+                href="/hisab"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full bg-panel-2 px-4 text-[15px] font-semibold text-panel-fg transition-colors hover:bg-panel-2/80"
+              >
+                {t("monthHisab")}
+                <ArrowRight className="size-4 text-panel-accent" aria-hidden />
+              </Link>
+            ) : null}
+          </div>
         </div>
       </header>
 

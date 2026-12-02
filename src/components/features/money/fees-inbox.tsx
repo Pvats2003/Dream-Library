@@ -68,6 +68,7 @@ export function FeesInbox({
   // Desktop: which fee is open in the right-hand panel.
   const [focusId, setFocusId] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  const [tab, setTab] = useState<"now" | "week" | "ending" | null>(null);
   // One-time tip about the swipe shortcuts. Shown as a floating note so the
   // list never jumps under someone's finger.
   useEffect(() => {
@@ -117,7 +118,19 @@ export function FeesInbox({
     { key: "week", title: t("thisWeek"), items: invoices.filter((i) => i.dueDate > today), tone: "text-text-2" },
   ].filter((g) => g.items.length > 0);
   const total = invoices.reduce((n, i) => n + i.owed, 0);
-  const focus = invoices.find((i) => i.id === focusId) ?? invoices[0] ?? null;
+  // Three tabs that double as the summary: pending now, due this week, plans ending.
+  const nowItems = invoices.filter((i) => i.dueDate <= today);
+  const weekItems = invoices.filter((i) => i.dueDate > today);
+  const tabs = [
+    { key: "now" as const, label: t("tabNow"), count: nowItems.length, amount: nowItems.reduce((n, i) => n + i.owed, 0), tone: "text-danger" },
+    { key: "week" as const, label: t("tabWeek"), count: weekItems.length, amount: weekItems.reduce((n, i) => n + i.owed, 0), tone: "text-warning" },
+    { key: "ending" as const, label: t("tabEnding"), count: ending.length, amount: ending.reduce((n, p) => n + p.pricePaise, 0), tone: "text-info" },
+  ];
+  const firstNonEmpty = tabs.find((x) => x.count > 0)?.key ?? "now";
+  const activeTab = tab ?? firstNonEmpty;
+  const shownGroups = groups.filter((g) => (activeTab === "now" ? g.key !== "week" : activeTab === "week" ? g.key === "week" : false));
+  const visible = activeTab === "week" ? weekItems : activeTab === "now" ? nowItems : [];
+  const focus = visible.find((i) => i.id === focusId) ?? visible[0] ?? null;
   const payFor = (inv: OpenInvoice) => setPay({ invoiceId: inv.id, studentId: inv.studentId, studentName: inv.studentName, phone: inv.phone, owedPaise: inv.owed });
   const toggle = (id: string) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
 
@@ -152,7 +165,34 @@ export function FeesInbox({
         <EmptyState art="owl" title={t("empty")} body={t("emptyBody")} action={<Link href="/students" className={buttonVariants({ variant: "secondary", block: true })}>{t("emptyAction")}</Link>} />
       ) : null}
 
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
+      {groups.length > 0 || ending.length > 0 ? (
+        <div role="tablist" aria-label={t("title")} className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
+          {tabs.map((x) => {
+            const on = activeTab === x.key;
+            return (
+              <button
+                key={x.key}
+                type="button"
+                role="tab"
+                id={`tab-${x.key}`}
+                aria-selected={on}
+                aria-controls="fees-panel"
+                onClick={() => setTab(x.key)}
+                className={cn(
+                  "flex min-h-[76px] flex-col items-start justify-center rounded-[18px] border px-3 py-2.5 text-left transition-[background-color,border-color,box-shadow] sm:px-4",
+                  on ? "border-brand bg-brand-soft shadow-sm" : "border-border/70 bg-surface hover:bg-surface-hover",
+                )}
+              >
+                <span className={cn("text-[15px] leading-tight font-semibold", on ? "text-brand-soft-fg" : "text-text-2")}>{x.label}</span>
+                <span className="mt-1 font-display text-[22px] leading-none tabular sm:text-[26px]">{x.count}</span>
+                {showTotal && x.amount > 0 ? <span className={cn("mt-1 text-[15px] font-medium tabular", x.tone)}>{formatINR(x.amount)}</span> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div id="fees-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-6">
       {focus && !selecting ? (
         <FeeDetail
           inv={focus}
@@ -163,7 +203,10 @@ export function FeesInbox({
         />
       ) : null}
       <div className="flex flex-col gap-6">
-        {groups.map((g) => (
+        {activeTab !== "ending" && shownGroups.length === 0 ? (
+          <p className="rounded-[18px] border border-dashed border-border-strong px-4 py-8 text-center text-base text-text-2">{t("tabEmpty")}</p>
+        ) : null}
+        {shownGroups.map((g) => (
           <section key={g.key} aria-labelledby={`fees-${g.key}`}>
             <h2 id={`fees-${g.key}`} className={cn("mb-2 flex items-center gap-2 text-base font-semibold", g.tone)}>
               {g.title}
@@ -256,7 +299,10 @@ export function FeesInbox({
           </section>
         ))}
 
-        {ending.length > 0 ? (
+        {activeTab === "ending" && ending.length === 0 ? (
+          <p className="rounded-[18px] border border-dashed border-border-strong px-4 py-8 text-center text-base text-text-2">{t("tabEmpty")}</p>
+        ) : null}
+        {activeTab === "ending" && ending.length > 0 ? (
           <section aria-labelledby="fees-ending">
             <h2 id="fees-ending" className="mb-2 flex items-center gap-2 text-base font-semibold text-info">
               {t("endingSoon")}

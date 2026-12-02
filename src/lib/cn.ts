@@ -64,8 +64,8 @@ function group(u: string): string | null {
     case "gap": case "basis": case "cursor": case "select": case "whitespace": case "duration": case "ease":
     case "delay": case "animate": case "aspect": case "object": case "origin": case "fill": case "stroke":
     case "scale": case "rotate": case "line": case "list": case "appearance": case "resize":
-    case "accent": case "caret": case "columns": case "touch": case "will": case "break":
-      if (rest.includes("safe") && /^[pm]/.test(head)) return null;
+    case "accent": case "caret": case "columns": case "touch": case "will": case "break": case "align":
+      if (!rest.startsWith("[") && rest.includes("safe") && /^[pm]/.test(head)) return null;
       if (/^(inset|top|right|bottom|left|start|end)$/.test(head) && !/^([xy]-)?(\d|\[|\(|px$|auto$|full$)/.test(rest)) return null;
       if (head === "inset" || head === "gap" || head === "scale") {
         const sub = rest.match(/^([xy])-/);

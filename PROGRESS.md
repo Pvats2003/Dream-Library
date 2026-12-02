@@ -273,3 +273,10 @@ Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2
 - **Welcome:** an illustrated night desk (brass lamp lighting an open book, a stack of books), language choice on a paper sheet. New logo: brass lamp over an open book.
 - Paper cards with soft shadows everywhere; initials as book-spine squares in serif.
 - Checks: 81 contrast, 147 unit, 60 e2e (phone + desktop), JS budget unchanged (fonts aren't JS).
+
+## Lockers, हिसाब (monthly profit) and Fees tabs — 2026-12-02
+
+- **Lockers** (migration 0011): optional add-on to any plan, ₹100/month by default (Setup → Payments: "लॉकर फीस", 0 hides lockers). Admission/renewal: "लॉकर चाहिए?" tick + optional locker number; fee shown as "प्लान ₹600 + लॉकर ₹100". Bill = plan price + locker fee × months (day plans per 30 days) − discount. Renewals and nightly auto-renew keep the locker unless turned off. Shown on the profile ("लॉकर L7 · ₹100") and in the Excel plans sheet.
+- **हिसाब** (`/hisab`, migration 0012 `money_report`): this month's profit (fees collected after reversals − expenses; deposits left out), money in / out, change vs last month, expenses by category with entries, a six-month chart (tap a month to open it), students per month. Add / remove expenses (rent, electricity, salary, internet, maintenance, other). Only for people who can see earnings (checked in the database). Linked from Today's header and More.
+- **Fees tabs**: अभी बाकी / इस हफ़्ते / प्लान खत्म — each shows its count and amount, so the tabs are also the summary; one list at a time instead of one long scroll.
+- Tests: 13 new database tests (lockers 9, money report 4), 8 new e2e (locker fee + profile, expense logging, desk can't see हिसाब, fees tabs). Totals: 148 database, 159 unit, 68 e2e.

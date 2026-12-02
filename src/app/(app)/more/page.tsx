@@ -1,4 +1,4 @@
-import { ChevronRight, Download, FileSpreadsheet, FileText, LogOut, MessageCircle, QrCode, Settings } from "lucide-react";
+import { ChevronRight, Download, FileSpreadsheet, FileText, LogOut, MessageCircle, NotebookPen, QrCode, Settings } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -21,11 +21,12 @@ const ROLE_KEY = { owner: "roleOwner", manager: "roleManager", desk: "roleDesk" 
 export default async function MorePage() {
   const { viewer, membership } = await requireLibrary();
   const library = { name: membership.libraryName, city: membership.city };
-  const [t, ts, tj, tt, themeCookie] = await Promise.all([
+  const [t, ts, tj, tt, th, themeCookie] = await Promise.all([
     getTranslations("more"),
     getTranslations("setup"),
     getTranslations("joinShare"),
     getTranslations("templates"),
+    getTranslations("hisab"),
     cookies().then((c) => c.get(THEME_COOKIE)?.value),
   ]);
   const help = SUPPORT_WHATSAPP
@@ -54,6 +55,22 @@ export default async function MorePage() {
             options={viewer.memberships.map((m) => ({ id: m.libraryId, name: m.libraryName }))}
           />
         </Section>
+      ) : null}
+
+      {membership.permissions.can_see_earnings ? (
+        <Link
+          href="/hisab"
+          className="flex min-h-16 items-center gap-3 rounded-[18px] border border-border/70 bg-surface shadow-sm px-4 py-3 transition-colors hover:bg-surface-2"
+        >
+          <span className="grid size-10 place-items-center rounded-full bg-accent-soft text-accent-fg">
+            <NotebookPen className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-semibold">{th("title")}</span>
+            <span className="block text-sm text-text-2">{th("moreHint")}</span>
+          </span>
+          <ChevronRight className="size-5 text-text-3" aria-hidden />
+        </Link>
       ) : null}
 
       <Link
