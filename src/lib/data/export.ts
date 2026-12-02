@@ -18,6 +18,8 @@ async function all<T>(query: (from: number, to: number) => PromiseLike<{ data: T
   }
 }
 
+const SUB_COLS = "id, student_id, plan_id, seat_id, shift_ids, time_blocks, start_date, end_date, price_paise, discount_paise, discount_reason, status";
+
 function hhmm(min: number) {
   return `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 }
@@ -32,7 +34,10 @@ export async function buildExport(libraryId: string, timezone: string, today: st
   const t = await getTranslations("export");
   const want = (k: SheetKey) => !only || only === k;
 
-  const [students, subs, invoices, payments, attendance, seats, zones, shifts, plans, members] = await Promise.all([
+  // Older databases don't have the locker columns yet: leave them out there.
+  const probe = await supabase.from("subscriptions").select("has_locker").limit(1);
+  const lockerCols = probe.error?.code !== "42703";
+  const [students, subsRaw, invoices, payments, attendance, seats, zones, shifts, plans, members] = await Promise.all([
     all((a, b) =>
       supabase
         .from("students")
@@ -46,7 +51,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
       ? all((a, b) =>
           supabase
             .from("subscriptions")
-            .select("id, student_id, plan_id, seat_id, shift_ids, time_blocks, start_date, end_date, price_paise, discount_paise, discount_reason, status, has_locker, locker_label, locker_fee_paise")
+            .select(lockerCols ? `${SUB_COLS}, has_locker, locker_label, locker_fee_paise` : SUB_COLS)
             .eq("library_id", libraryId)
             .order("start_date")
             .range(a, b),
@@ -84,6 +89,11 @@ export async function buildExport(libraryId: string, timezone: string, today: st
     supabase.from("memberships").select("user_id, display_name").eq("library_id", libraryId),
   ]);
   for (const r of [zones, shifts, plans, members]) if (r.error) throw r.error;
+  const subs = subsRaw as unknown as {
+    id: string; student_id: string; plan_id: string | null; seat_id: string | null; shift_ids: string[]; time_blocks: unknown;
+    start_date: string; end_date: string; price_paise: number; discount_paise: number; discount_reason: string | null; status: string;
+    has_locker?: boolean; locker_label?: string | null; locker_fee_paise?: number;
+  }[];
 
   const student = new Map(students.map((s) => [s.id, s]));
   const seat = new Map(seats.map((s) => [s.id, s]));
@@ -184,7 +194,7 @@ export async function buildExport(libraryId: string, timezone: string, today: st
           s.end_date,
           rupees(s.price_paise),
           s.has_locker ? s.locker_label || t("yes") : null,
-          s.has_locker ? rupees(s.locker_fee_paise) : null,
+          s.has_locker ? rupees(s.locker_fee_paise ?? 0) : null,
           rupees(s.discount_paise),
           s.discount_reason,
           label("planStatus", s.status),

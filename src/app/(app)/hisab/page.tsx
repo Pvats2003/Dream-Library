@@ -25,7 +25,16 @@ export default async function HisabPage({ searchParams }: { searchParams: Promis
     );
   }
   const locale = (await getLocale()) as AppLocale;
-  const report = await getMoneyReport(membership.libraryId, 6);
+  const report = await getMoneyReport(membership.libraryId, 6).catch(() => null);
+  if (!report) {
+    // The database update for this page hasn't been run yet.
+    return (
+      <div className="mx-auto max-w-md py-16 text-center">
+        <h1 className="font-display text-[26px] font-medium">{t("title")}</h1>
+        <p className="mt-2 text-base text-text-2">{t("notReady")}</p>
+      </div>
+    );
+  }
   const { m } = await searchParams;
   const months = report.months;
   const current = months.at(-1)!;

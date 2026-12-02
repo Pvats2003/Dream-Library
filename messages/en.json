@@ -1010,6 +1010,7 @@
       "maintenance": "Repairs / cleaning",
       "other": "Other"
     },
-    "moreHint": "Profit, expenses and how months compare"
+    "moreHint": "Profit, expenses and how months compare",
+    "notReady": "This page is being set up and will open shortly."
   }
 }

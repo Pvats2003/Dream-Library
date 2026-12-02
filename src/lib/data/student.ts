@@ -62,16 +62,42 @@ export type StudentProfile = {
 };
 
 
+const PERIOD_COLS =
+  "id, start_date, end_date, status, price_paise, discount_paise, discount_reason, time_blocks, shift_ids, is_custom, subscription_pauses(to_date), plan:plans(name), seat:seats(label)";
+
+/** Plan periods, with the locker when the database has it (older databases: no locker). */
+async function loadPeriods(supabase: Awaited<ReturnType<typeof createClient>>, libraryId: string, id: string) {
+  const q = (cols: string) =>
+    supabase.from("subscriptions").select(cols).eq("library_id", libraryId).eq("student_id", id).order("start_date", { ascending: false });
+  const withLocker = await q(`${PERIOD_COLS}, has_locker, locker_label, locker_fee_paise`);
+  const res = withLocker.error?.code === "42703" ? await q(PERIOD_COLS) : withLocker;
+  return res as unknown as { data: PeriodRow[] | null; error: typeof res.error };
+}
+
+type PeriodRow = {
+  id: string;
+  start_date: string;
+  end_date: string;
+  status: StudentProfile["plans"][number]["status"];
+  price_paise: number;
+  discount_paise: number;
+  discount_reason: string | null;
+  time_blocks: unknown;
+  shift_ids: string[];
+  is_custom: boolean;
+  has_locker?: boolean;
+  locker_label?: string | null;
+  locker_fee_paise?: number;
+  subscription_pauses: { to_date: string }[];
+  plan: { name: string } | null;
+  seat: { label: string } | null;
+};
+
 export async function getStudentProfile(libraryId: string, id: string, canSeeHistory: boolean): Promise<StudentProfile | null> {
   const supabase = await createClient();
   const [student, subs, invoices, deposits, attendance, activity, shifts] = await Promise.all([
     supabase.from("students").select("*").eq("library_id", libraryId).eq("id", id).is("deleted_at", null).maybeSingle(),
-    supabase
-      .from("subscriptions")
-      .select("id, start_date, end_date, status, price_paise, discount_paise, discount_reason, time_blocks, shift_ids, is_custom, has_locker, locker_label, locker_fee_paise, subscription_pauses(to_date), plan:plans(name), seat:seats(label)")
-      .eq("library_id", libraryId)
-      .eq("student_id", id)
-      .order("start_date", { ascending: false }),
+    loadPeriods(supabase, libraryId, id),
     supabase
       .from("invoices")
       .select("id, due_date, period_start, period_end, amount_due_paise, amount_paid_paise, status, payments(id, amount_paise, method, received_at, receipt_number, receipt_token, reverses_payment_id, reversal_reason)")
@@ -140,7 +166,7 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
         pricePaise: p.price_paise,
         discountPaise: p.discount_paise,
         discountReason: p.discount_reason,
-        locker: p.has_locker ? { label: p.locker_label ?? "", feePaise: p.locker_fee_paise } : null,
+        locker: p.has_locker ? { label: p.locker_label ?? "", feePaise: p.locker_fee_paise ?? 0 } : null,
       };
     }),
     pauseUntil,
