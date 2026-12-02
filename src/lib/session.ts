@@ -31,6 +31,8 @@ export type Membership = {
 export type Viewer = {
   userId: string;
   phone: string | null;
+  /** Set for Google (Gmail) logins. */
+  email: string | null;
   memberships: Membership[];
 };
 
@@ -64,9 +66,11 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     .order("created_at");
 
   const phone = data.claims.phone ? `+${String(data.claims.phone).replace(/^\+/, "")}` : null;
+  const email = typeof data.claims.email === "string" && data.claims.email ? data.claims.email : null;
   return {
     userId: sub,
     phone,
+    email,
     memberships: (rows ?? []).map((r) => ({
       membershipId: r.id,
       libraryId: r.library.id,

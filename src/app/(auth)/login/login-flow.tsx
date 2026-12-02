@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { sendCode, verifyCode, type AuthResult } from "@/actions/auth";
+import { sendCode, signInWithGoogle, verifyCode, type AuthResult } from "@/actions/auth";
+import { GoogleMark } from "@/components/brand/google-mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
@@ -19,12 +20,13 @@ function prettyLocal(digits: string) {
   return digits.length > 5 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
 }
 
-export function LoginFlow() {
+export function LoginFlow({ googleFailed, inApp, android }: { googleFailed: boolean; inApp: boolean; android: boolean }) {
   const t = useTranslations("login");
   const tc = useTranslations("common");
   const [step, setStep] = useState<"phone" | "code">("phone");
   // No slide on first paint; only when moving between the two steps.
   const [moved, setMoved] = useState(false);
+  const [googlePending, startGoogle] = useTransition();
   const [digits, setDigits] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -125,7 +127,53 @@ export function LoginFlow() {
             <>
               <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
               <p className="mt-2 text-base text-text-2">{t("subtitle")}</p>
-              <label htmlFor="phone" className="mt-8 mb-2 block text-sm font-semibold text-text-2">
+
+              {inApp ? (
+                <div role="note" className="mt-6 rounded-[14px] border border-warning/50 bg-warning-soft p-4 text-base">
+                  <p className="font-semibold">{t("inAppTitle")}</p>
+                  <p className="mt-1 text-text-2">{t(android ? "inAppBodyAndroid" : "inAppBody")}</p>
+                  {android ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      block
+                      className="mt-3"
+                      onClick={() => {
+                        window.location.href = `intent://${window.location.host}/login#Intent;scheme=https;package=com.android.chrome;end`;
+                      }}
+                    >
+                      <ExternalLink aria-hidden />
+                      {t("openInChrome")}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                block
+                className="mt-6"
+                loading={googlePending}
+                onClick={() => startGoogle(() => signInWithGoogle())}
+              >
+                {googlePending ? null : <GoogleMark />}
+                {t("google")}
+              </Button>
+              {googleFailed ? (
+                <p role="alert" className="mt-2 text-base font-medium text-danger">
+                  {t("googleFailed")}
+                </p>
+              ) : null}
+
+              <div className="mt-7 flex items-center gap-3 text-sm font-medium text-text-2" aria-hidden>
+                <span className="h-px flex-1 bg-border" />
+                {t("orPhone")}
+                <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <label htmlFor="phone" className="mt-5 mb-2 block text-sm font-semibold text-text-2">
                 {t("phoneLabel")}
               </label>
               <div className="relative">
@@ -138,7 +186,6 @@ export function LoginFlow() {
                   type="tel"
                   inputMode="numeric"
                   autoComplete="tel-national"
-                  autoFocus
                   placeholder="98765 43210"
                   className="pl-14 tabular tracking-wide"
                   value={prettyLocal(digits)}

@@ -10,7 +10,7 @@ export default async function StaffPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("memberships")
-    .select("id, display_name, phone, role, user_id")
+    .select("id, display_name, phone, email, role, user_id")
     .eq("library_id", membership.libraryId)
     .eq("is_active", true)
     .order("created_at");
@@ -20,6 +20,7 @@ export default async function StaffPage() {
         id: m.id,
         name: m.display_name,
         phone: m.phone,
+        email: m.email,
         role: m.role,
         linked: m.user_id !== null,
         isMe: m.id === membership.membershipId,

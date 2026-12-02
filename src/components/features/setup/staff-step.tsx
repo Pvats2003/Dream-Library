@@ -14,7 +14,7 @@ import { toast } from "@/components/ui/toast";
 import { formatMobile } from "@/lib/phone";
 import { Field, StepShell } from "./step-shell";
 
-export type StaffRow = { id: string; name: string; phone: string; role: "owner" | "manager" | "desk"; linked: boolean; isMe: boolean };
+export type StaffRow = { id: string; name: string; phone: string | null; email: string | null; role: "owner" | "manager" | "desk"; linked: boolean; isMe: boolean };
 
 export function StaffStep({ staff }: { staff: StaffRow[] }) {
   const t = useTranslations("setup");
@@ -22,6 +22,7 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [kind, setKind] = useState<"manager" | "desk">("desk");
   const [earnings, setEarnings] = useState<"yes" | "no">("no");
   const [error, setError] = useState<string | null>(null);
@@ -30,11 +31,15 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
   function add() {
     setError(null);
     start(async () => {
-      const res = await addStaff({ name, phone, kind, canSeeEarnings: earnings === "yes" });
-      if (!res.ok) return setError(res.error === "exists" ? t("staffExists") : res.error === "invalid" ? t("invalidPhone") : t("errFailed"));
+      const res = await addStaff({ name, phone, email, kind, canSeeEarnings: earnings === "yes" });
+      if (!res.ok) {
+        const key = { exists: "staffExists", invalid: "invalidPhone", invalidEmail: "invalidEmail", needOne: "staffNeedOne" } as const;
+        return setError(t(res.error in key ? key[res.error as keyof typeof key] : "errFailed"));
+      }
       toast(t("staffAdded", { name }));
       setName("");
       setPhone("");
+      setEmail("");
       router.refresh();
     });
   }
@@ -62,9 +67,8 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
             <Avatar name={s.name} className="size-10 text-sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold">{s.isMe ? t("staffYou") : s.name}</p>
-              <p className="text-sm text-text-2 tabular">
-                {formatMobile(s.phone)}
-                {!s.linked ? ` · ${t("staffWaiting")}` : ""}
+              <p className="text-sm break-all text-text-2 tabular">
+                {[s.email, s.phone ? formatMobile(s.phone) : null, s.linked ? null : t("staffWaiting")].filter(Boolean).join(" · ")}
               </p>
             </div>
             {s.role !== "owner" ? (
@@ -92,6 +96,20 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
       <Card className="space-y-4 p-4">
         <Field label={t("staffName")} htmlFor="staff-name">
           <Input id="staff-name" className="h-12 text-base" value={name} onChange={(e) => setName(e.target.value)} />
+        </Field>
+        <Field label={t("staffEmail")} htmlFor="staff-email">
+          <Input
+            id="staff-email"
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder={t("staffEmailHint")}
+            className="h-12 text-base"
+            value={email}
+            onChange={(e) => setEmail(e.target.value.trim())}
+          />
         </Field>
         <Field label={t("staffPhone")} htmlFor="staff-phone">
           <div className="relative">
@@ -122,7 +140,7 @@ export function StaffStep({ staff }: { staff: StaffRow[] }) {
             ]}
           />
         </Field>
-        <Button variant="soft" block disabled={pending || !name.trim() || phone.length !== 10} onClick={add}>
+        <Button variant="soft" block disabled={pending || !name.trim() || (phone.length !== 10 && !email.includes("@"))} onClick={add}>
           <UserPlus aria-hidden />
           {t("addStaff")}
         </Button>

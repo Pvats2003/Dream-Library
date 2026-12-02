@@ -215,14 +215,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"display_name": string,"id": string,"is_active": boolean,"library_id": string,"permissions": NonNullable<Json>,"phone": string,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string | null
+                    "created_at": string,"created_by": string | null,"display_name": string,"email": string | null,"id": string,"is_active": boolean,"library_id": string,"permissions": NonNullable<Json>,"phone": string | null,"role": Database["public"]['Enums']["member_role"],"updated_at": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"display_name": string,"id"?: string,"is_active"?: boolean,"library_id": string,"permissions"?: NonNullable<Json>,"phone": string,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"display_name": string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"library_id": string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role": Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"display_name"?: string,"id"?: string,"is_active"?: boolean,"library_id"?: string,"permissions"?: NonNullable<Json>,"phone"?: string,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string | null
+                    "created_at"?: string,"created_by"?: string | null,"display_name"?: string,"email"?: string | null,"id"?: string,"is_active"?: boolean,"library_id"?: string,"permissions"?: NonNullable<Json>,"phone"?: string | null,"role"?: Database["public"]['Enums']["member_role"],"updated_at"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -319,14 +319,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string | null,"id": string,"is_platform_admin": boolean,"locale": string,"phone": string | null,"theme": string,"updated_at": string
+                    "created_at": string,"email": string | null,"full_name": string | null,"id": string,"is_platform_admin": boolean,"locale": string,"phone": string | null,"theme": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name"?: string | null,"id": string,"is_platform_admin"?: boolean,"locale"?: string,"phone"?: string | null,"theme"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id": string,"is_platform_admin"?: boolean,"locale"?: string,"phone"?: string | null,"theme"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string | null,"id"?: string,"is_platform_admin"?: boolean,"locale"?: string,"phone"?: string | null,"theme"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_platform_admin"?: boolean,"locale"?: string,"phone"?: string | null,"theme"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     

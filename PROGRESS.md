@@ -248,3 +248,12 @@ Now: Welcome 150, Login 152, More 156, Today 161, Students 161, Fees 167, Seats 
 **Guard:** `npm run check:js` (with a production server on :3100 and the local database seeded) fails if any screen grows past its limit (set just above today's sizes). `SOURCE_MAPS=1 npm run build` adds source maps for digging into what a bundle holds.
 
 Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2e login step retries "send code" once the one-per-second limit passes — the production build logs in faster than that.
+
+## Google (Gmail) login — 2026-12-02
+
+- Login screen: "Google से लॉगिन करें" on top, mobile-number login kept below (works as before). Google sends people back to `/auth/callback`, which finishes the login and opens Today.
+- Inside WhatsApp/Instagram/Facebook's own browser Google blocks login, so the screen says so and (on Android) offers "Chrome में खोलें".
+- Staff can be added by Gmail, phone, or both (Setup → staff). A Google login links to a Gmail invite automatically, whichever comes first (migration 0010: `memberships.email`, phone now optional; `profiles.email`).
+- "Not linked to a library" screen and More show which account you're logged in with (Gmail or number).
+- Live project needs (owner does these in Google Cloud + Supabase; the secret never passes through this repo): a Google OAuth client with redirect `https://enqmocctaonzgkszpbnl.supabase.co/auth/v1/callback`; Supabase → Google provider on with that client; Redirect URLs include `https://libraryos-theta.vercel.app/auth/callback`.
+- Tests: 8 database tests (Gmail invite ↔ Google login in either order, late email, duplicates, phone-or-Gmail rule; 135 total), 4 e2e × 2 (Google hand-off with the right return address, failed return message, WhatsApp notice, owner adds staff by Gmail; 60 total). Locally Google itself can't be reached from the test machine, so the test stops at Supabase's Google step.

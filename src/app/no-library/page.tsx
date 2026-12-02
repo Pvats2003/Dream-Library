@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/actions/auth";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { formatMobile } from "@/lib/phone";
 import { requireViewer } from "@/lib/session";
 
 export default async function NoLibraryPage() {
@@ -16,6 +17,9 @@ export default async function NoLibraryPage() {
         <Store className="size-8" aria-hidden />
       </div>
       <h1 className="text-xl font-bold">{t("title")}</h1>
+      {viewer.email || viewer.phone ? (
+        <p className="mt-2 text-base break-all text-text-2">{t("loggedInAs", { who: viewer.email ?? formatMobile(viewer.phone!, true) })}</p>
+      ) : null}
       <div className="mt-6 rounded-[14px] border border-border bg-surface p-5 text-left">
         <h2 className="text-base font-semibold">{t("ownerTitle")}</h2>
         <Link href="/setup" className={buttonVariants({ size: "lg", block: true, className: "mt-3" })}>

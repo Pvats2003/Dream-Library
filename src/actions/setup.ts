@@ -7,7 +7,7 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { ACTIVE_LIBRARY_COOKIE, requireLibrary, requireViewer } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
-export type SetupResult = { ok: true; warning?: "inUse" } | { ok: false; error: "invalid" | "noPermission" | "failed" | "exists" };
+export type SetupResult = { ok: true; warning?: "inUse" } | { ok: false; error: "invalid" | "invalidEmail" | "needOne" | "noPermission" | "failed" | "exists" };
 
 async function requireSettings() {
   const { membership } = await requireLibrary();
@@ -185,18 +185,36 @@ export async function savePaymentDetails(input: { upiId: string; whatsapp: strin
   return { ok: true };
 }
 
-export async function addStaff(input: { name: string; phone: string; kind: "manager" | "desk"; canSeeEarnings: boolean }): Promise<SetupResult> {
+export async function addStaff(input: {
+  name: string;
+  phone: string;
+  email: string;
+  kind: "manager" | "desk";
+  canSeeEarnings: boolean;
+}): Promise<SetupResult> {
   const v = z
-    .object({ name: z.string().trim().min(1).max(80), phone: z.string(), kind: z.enum(["manager", "desk"]), canSeeEarnings: z.boolean() })
+    .object({
+      name: z.string().trim().min(1).max(80),
+      phone: z.string(),
+      email: z.string().trim().toLowerCase(),
+      kind: z.enum(["manager", "desk"]),
+      canSeeEarnings: z.boolean(),
+    })
     .safeParse(input);
-  const phone = v.success ? normalizeIndianMobile(v.data.phone) : null;
-  if (!v.success || !phone) return { ok: false, error: "invalid" };
+  if (!v.success) return { ok: false, error: "invalid" };
+  // Either is enough: Gmail for Google login, phone for code login (and WhatsApp).
+  const phone = v.data.phone ? normalizeIndianMobile(v.data.phone) : null;
+  if (v.data.phone && !phone) return { ok: false, error: "invalid" };
+  const email = v.data.email || null;
+  if (email && !z.email().safeParse(email).success) return { ok: false, error: "invalidEmail" };
+  if (!phone && !email) return { ok: false, error: "needOne" };
   const { membership } = await requireLibrary();
   if (!membership.permissions.can_manage_staff) return { ok: false, error: "noPermission" };
   const supabase = await createClient();
   const { error } = await supabase.from("memberships").insert({
     library_id: membership.libraryId,
     phone,
+    email,
     display_name: v.data.name,
     role: v.data.kind,
     permissions: { can_see_earnings: v.data.canSeeEarnings },

@@ -25,8 +25,8 @@
     "changeLater": "You can change this later"
   },
   "login": {
-    "title": "Enter your mobile number",
-    "subtitle": "We'll send a 6-digit code to this number",
+    "title": "Log in",
+    "subtitle": "With your Google (Gmail) account, or your mobile number",
     "phoneLabel": "Mobile number",
     "sendCode": "Send code",
     "sending": "Sending…",
@@ -41,7 +41,14 @@
     "resendIn": "You can resend in {seconds} seconds",
     "changeNumber": "Change number",
     "tooMany": "Too many tries. Wait 1 minute and try again.",
-    "sendFailed": "Couldn't send the code. Check your internet and try again."
+    "sendFailed": "Couldn't send the code. Check your internet and try again.",
+    "google": "Log in with Google",
+    "googleFailed": "Couldn't log in with Google. Please try again.",
+    "orPhone": "or with mobile number",
+    "inAppTitle": "Google login doesn't work inside WhatsApp",
+    "inAppBody": "Use the menu in the top corner to choose “Open in browser”, then log in.",
+    "inAppBodyAndroid": "Use the button below to open the app in Chrome, then log in.",
+    "openInChrome": "Open in Chrome"
   },
   "nav": {
     "today": "Today",
@@ -254,12 +261,13 @@
     "on": "On"
   },
   "noLibrary": {
-    "title": "Your number isn't linked to a library",
-    "body": "If you're staff, ask the owner to add your number in the app. Then log in again.",
-    "logout": "Log in with another number",
+    "title": "Your account isn't linked to a library",
+    "body": "If you're staff, ask the owner to add your Gmail or mobile number in the app. Then log in again.",
+    "logout": "Log in with another account",
     "ownerTitle": "Own a library?",
     "create": "Create a new library",
-    "staffTitle": "Are you staff?"
+    "staffTitle": "Are you staff?",
+    "loggedInAs": "Logged in as {who}"
   },
   "admit": {
     "title": "New student",
@@ -553,7 +561,7 @@
     "deposit": "Security deposit",
     "depositHint": "Leave 0 if you don't take one",
     "staffTitle": "Who works with you?",
-    "staffHint": "Add staff by mobile number. They log in with that number.",
+    "staffHint": "Add staff by Gmail or mobile number. They log in with that.",
     "staffName": "Name",
     "staffPhone": "Mobile number",
     "staffKind": "What can they do?",
@@ -567,7 +575,7 @@
     "staffYou": "You (owner)",
     "staffWaiting": "Hasn't logged in yet",
     "staffAdded": "{name} added",
-    "staffExists": "This number is already added",
+    "staffExists": "This Gmail or number is already added",
     "invalidPhone": "Enter a correct 10-digit mobile number",
     "finish": "Finish setup",
     "doneTitle": "Your library is ready!",
@@ -589,7 +597,11 @@
     "unitMonths": "Months",
     "unitDays": "Days",
     "planNeedsShift": "Pick at least one shift for every plan",
-    "planNameAutoDays": "{shift} {days} days"
+    "planNameAutoDays": "{shift} {days} days",
+    "staffEmail": "Gmail (for login)",
+    "staffEmailHint": "e.g. name@gmail.com",
+    "invalidEmail": "Enter a correct Gmail address, e.g. name@gmail.com",
+    "staffNeedOne": "Enter a Gmail or a mobile number (at least one)"
   },
   "join": {
     "title": "Fill in your details",

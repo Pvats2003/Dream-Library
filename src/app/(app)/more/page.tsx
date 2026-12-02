@@ -134,8 +134,10 @@ export default async function MorePage() {
       ) : null}
 
       <div className="pt-2">
-        {viewer.phone ? (
-          <p className="mb-3 text-center text-sm text-text-3 tabular">{t("loggedInAs", { phone: formatMobile(viewer.phone, true) })}</p>
+        {viewer.phone || viewer.email ? (
+          <p className="mb-3 text-center text-sm text-text-3 tabular">
+            {t("loggedInAs", { phone: viewer.phone ? formatMobile(viewer.phone, true) : viewer.email! })}
+          </p>
         ) : null}
         <form action={signOut}>
           <Button type="submit" variant="secondary" block className="text-danger">
