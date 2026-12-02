@@ -214,7 +214,8 @@ export async function addStaff(input: {
   const { error } = await supabase.from("memberships").insert({
     library_id: membership.libraryId,
     phone,
-    email,
+    // Only sent when given, so phone-only invites also work on a database without the Gmail column yet.
+    ...(email ? { email } : {}),
     display_name: v.data.name,
     role: v.data.kind,
     permissions: { can_see_earnings: v.data.canSeeEarnings },
