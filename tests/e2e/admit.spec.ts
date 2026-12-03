@@ -87,5 +87,9 @@ test("a student admitted without papers shows कागज़ बाकी, and 
   await expect(papers).toBeVisible();
   await page.locator('section[aria-labelledby="papers"] input[type=file][capture="user"]').setInputFiles(TINY_PNG);
   await expect(page.getByText("फ़ोटो जुड़ गई")).toBeVisible({ timeout: 15_000 });
-  await expect(papers.getByRole("listitem").filter({ hasText: "स्टूडेंट की फ़ोटो" })).toContainText("हो गया");
+  // The photo now shows as a picture that opens full size inside the app.
+  await papers.getByRole("button", { name: /स्टूडेंट की फ़ोटो.*देखें/ }).click();
+  const viewer = page.getByRole("dialog", { name: "स्टूडेंट की फ़ोटो" });
+  await expect(viewer.getByRole("img", { name: "स्टूडेंट की फ़ोटो" })).toBeVisible();
+  await expect(viewer.getByRole("button", { name: "नई फ़ोटो लें" })).toBeVisible();
 });

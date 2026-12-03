@@ -48,6 +48,17 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await page.getByPlaceholder("नाम, फ़ोन या सीट से खोजें").fill(phone.slice(-6));
   // Waits for the search to filter the list down to this one student.
   await expect(page.locator("main ul li").filter({ hasText: "QR Student" })).toHaveCount(1);
+
+  // The papers they sent are on their profile, and the owner can open them.
+  await page.locator("main ul li").filter({ hasText: "QR Student" }).getByRole("link").first().click();
+  const papers = page.getByRole("region", { name: "कागज़" });
+  await expect(papers.getByText("98765 09876")).toBeVisible();
+  await papers.getByRole("button", { name: /आधार कार्ड.*देखें/ }).click();
+  const viewer = page.getByRole("dialog", { name: "आधार कार्ड" });
+  const img = viewer.getByRole("img", { name: "आधार कार्ड" });
+  await expect(img).toBeVisible();
+  // The picture really loads (not a broken image).
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
 });
 
 test("a wrong join link says so and shows no library data", async ({ page }) => {

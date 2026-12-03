@@ -465,8 +465,8 @@
     "depositAdjusted": "{amount} adjusted in fees",
     "noDeposit": "Not taken",
     "notSet": "—",
-    "idProof": "ID proof",
-    "viewId": "View ID",
+    "idProof": "Aadhaar card",
+    "viewId": "View Aadhaar",
     "invoiceFor": "{start} – {end}",
     "invoicePaid": "Paid in full",
     "invoicePartial": "{paid} received, {due} pending",
@@ -538,7 +538,16 @@
     "paperDone": "Done",
     "photoAdded": "Photo added",
     "aadhaarAdded": "Aadhaar added",
-    "uploadFailed": "Couldn't add the photo, try again"
+    "uploadFailed": "Couldn't add the photo, try again",
+    "papersDone": "Papers",
+    "paperPhoto": "Student photo",
+    "paperAadhaar": "Aadhaar card",
+    "paperView": "View",
+    "paperReplace": "Take new photo",
+    "paperOpenFull": "Open full",
+    "paperNotLoading": "The photo is saved but isn't opening right now.",
+    "paperReload": "Try again",
+    "close": "Close"
   },
   "setup": {
     "stepOf": "Step {step} of {total}",

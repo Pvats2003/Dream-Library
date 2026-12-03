@@ -17,6 +17,9 @@ export type StudentProfile = {
   status: "active" | "paused" | "left";
   photoUrl: string | null;
   idProofUrl: string | null;
+  /** Saved, even if its link couldn't be made just now. */
+  hasPhoto: boolean;
+  hasIdProof: boolean;
   plans: {
     id: string;
     planName: string;
@@ -122,12 +125,14 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
   if (!s) return null;
 
   // Photo links need the file paths, so they come after (and only if there are photos).
-  const paths = [s.photo_path, s.id_proof_path].filter((p): p is string => Boolean(p));
-  const signed = paths.length
-    ? await supabase.storage.from("student-files").createSignedUrls(paths, 3600)
-    : { data: [] as { path: string | null; signedUrl: string }[] };
-
-  const urlFor = (path: string | null) => (path ? (signed.data?.find((x) => x.path === path)?.signedUrl ?? null) : null);
+  // Each file is signed on its own, so one missing or unreadable file never
+  // hides the other.
+  const sign = async (path: string | null) => {
+    if (!path) return null;
+    const { data } = await supabase.storage.from("student-files").createSignedUrl(path, 3600);
+    return data?.signedUrl ?? null;
+  };
+  const [photoUrl, idProofUrl] = await Promise.all([sign(s.photo_path), sign(s.id_proof_path)]);
   const paused = subs.data!.find((p) => p.status === "paused");
   const pauseUntil = paused
     ? ((paused.subscription_pauses ?? []).map((p) => p.to_date).sort().at(-1) ?? null)
@@ -146,8 +151,10 @@ export async function getStudentProfile(libraryId: string, id: string, canSeeHis
     source: s.source,
     joinedOn: s.joined_on,
     status: s.status,
-    photoUrl: urlFor(s.photo_path),
-    idProofUrl: urlFor(s.id_proof_path),
+    photoUrl,
+    idProofUrl,
+    hasPhoto: Boolean(s.photo_path),
+    hasIdProof: Boolean(s.id_proof_path),
     plans: subs.data!.map((p) => {
       return {
         id: p.id,

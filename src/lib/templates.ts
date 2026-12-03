@@ -64,6 +64,12 @@ export function fillTemplate(body: string, vars: Record<string, string | undefin
   return body
     .replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? "")
     .replace(/[ \t]{2,}/g, " ")
-    .replace(/\s+([,.!—])/g, "$1")
+    // Tidy spaces left by blanks before , . ! — but keep the space before a
+    // dash: glued to a link ("…/p/abc—") WhatsApp counts it as part of the
+    // address and the student's link breaks.
+    .replace(/\s+([,.!])/g, "$1")
+    // A blank at the end (e.g. no pay link) mustn't leave "jama karein:" hanging.
+    .replace(/:\s*(—|$)/g, (_, next: string) => (next ? ` ${next}` : "."))
+    .replace(/:\s*\n/g, ".\n")
     .trim();
 }

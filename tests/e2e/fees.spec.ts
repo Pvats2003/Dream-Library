@@ -48,10 +48,16 @@ test("reminder opens WhatsApp with the student's number, amount and a pay link t
   expect(opened).toMatch(/^https:\/\/wa\.me\/91\d{10}\?text=/);
   const text = decodeURIComponent(opened.split("text=")[1]);
   expect(text).toMatch(/₹[\d,]+/);
-  const payLink = text.match(/https?:\/\/\S+\/p\/[0-9a-f]+/)![0];
+  // Read the link the way WhatsApp does: everything up to the next space.
+  const payLink = text.match(/https?:\/\/\S+\/p\/\S+/)![0].replace(/[.,!?]+$/, "");
+  expect(payLink).toMatch(/\/p\/[0-9a-f]+$/);
 
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(new URL(payLink).pathname);
+  await expect(visitor.getByText(/₹[\d,]+/).first()).toBeVisible();
+
+  // Links sent before the fix had a dash stuck on the end; they work too.
+  await visitor.goto(`${new URL(payLink).pathname}%E2%80%94`);
   await expect(visitor.getByText(/₹[\d,]+/).first()).toBeVisible();
 });
 

@@ -465,8 +465,8 @@
     "depositAdjusted": "{amount} फीस में जोड़ दिया",
     "noDeposit": "नहीं लिया",
     "notSet": "—",
-    "idProof": "ID प्रूफ़",
-    "viewId": "ID देखें",
+    "idProof": "आधार कार्ड",
+    "viewId": "आधार देखें",
     "invoiceFor": "{start} – {end}",
     "invoicePaid": "पूरा मिला",
     "invoicePartial": "{paid} मिले, {due} बाकी",
@@ -538,7 +538,16 @@
     "paperDone": "हो गया",
     "photoAdded": "फ़ोटो जुड़ गई",
     "aadhaarAdded": "आधार जुड़ गया",
-    "uploadFailed": "फ़ोटो नहीं जुड़ी, दोबारा कोशिश करें"
+    "uploadFailed": "फ़ोटो नहीं जुड़ी, दोबारा कोशिश करें",
+    "papersDone": "कागज़",
+    "paperPhoto": "स्टूडेंट की फ़ोटो",
+    "paperAadhaar": "आधार कार्ड",
+    "paperView": "देखें",
+    "paperReplace": "नई फ़ोटो लें",
+    "paperOpenFull": "पूरी खोलें",
+    "paperNotLoading": "फ़ोटो सेव है, पर अभी खुल नहीं रही।",
+    "paperReload": "दोबारा खोलें",
+    "close": "बंद करें"
   },
   "setup": {
     "stepOf": "{total} में से {step}",

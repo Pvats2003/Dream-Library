@@ -12,6 +12,7 @@ import { formatINR } from "@/lib/money";
 import { buildReminder } from "@/lib/reminders";
 import type { TemplateKey } from "@/lib/templates";
 import { waLink } from "@/lib/whatsapp";
+import { siteOrigin } from "@/lib/site";
 
 const MAX = 5;
 
@@ -33,7 +34,7 @@ export function AttentionList({
 }) {
   const t = useTranslations("today");
   const locale = useLocale() as AppLocale;
-  const ctx = () => ({ today, locale, libraryName, origin: window.location.origin, templates });
+  const ctx = () => ({ today, locale, libraryName, origin: siteOrigin(), templates });
 
   const rows = [
     ...overdue.map((inv) => ({

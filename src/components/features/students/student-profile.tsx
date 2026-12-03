@@ -217,9 +217,11 @@ export function StudentProfileView({
         <PapersCard
           studentId={s.id}
           libraryId={libraryId}
-          hasPhoto={Boolean(s.photoUrl)}
-          hasAadhaar={Boolean(s.idProofUrl)}
-          hasGuardian={Boolean(s.guardianPhone)}
+          photoUrl={s.photoUrl}
+          idProofUrl={s.idProofUrl}
+          hasPhoto={s.hasPhoto}
+          hasAadhaar={s.hasIdProof}
+          guardianPhone={s.guardianPhone}
           onAddGuardian={() => setSheet("edit")}
         />
       ) : null}

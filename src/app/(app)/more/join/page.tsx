@@ -17,7 +17,8 @@ export default async function JoinSharePage() {
   ]);
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const link = `${proto}://${host}/join/${data?.join_code ?? ""}`;
+  // Printed posters must point at the main live address, whatever address the owner opened.
+  const link = `${process.env.NEXT_PUBLIC_SITE_ORIGIN || `${proto}://${host}`}/join/${data?.join_code ?? ""}`;
   const svg = await QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#1a1a2e", light: "#ffffff" } });
   return (
     <JoinShare

@@ -13,6 +13,7 @@ import { formatINR } from "@/lib/money";
 import { fillTemplate } from "@/lib/templates";
 import { UPI_ID_RE, upiLink } from "@/lib/upi";
 import { waLink } from "@/lib/whatsapp";
+import { siteOrigin } from "@/lib/site";
 
 export type PayTarget = {
   invoiceId: string;
@@ -105,7 +106,7 @@ export function RecordPaymentSheet({
     });
   }
 
-  const receiptLink = done ? `${window.location.origin}/r/${done.receiptToken}` : "";
+  const receiptLink = done ? `${siteOrigin()}/r/${done.receiptToken}` : "";
   const receiptMsg =
     done && target
       ? fillTemplate(receiptTemplate, {

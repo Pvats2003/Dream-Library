@@ -10,7 +10,12 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
+// Links sent to students always use the main live address (set by Vercel at
+// build time); empty locally, where the browser's own address is used.
+const productionHost = process.env.VERCEL_ENV === "production" ? process.env.VERCEL_PROJECT_PRODUCTION_URL : undefined;
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_SITE_ORIGIN: productionHost ? `https://${productionHost}` : "" },
   // Cache Components is off on purpose: every screen shows live, per-person
   // data, and keeping the language out of the URL needs a cookie read in the
   // root layout. Pages still stream with skeletons via loading.tsx/Suspense.

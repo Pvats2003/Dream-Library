@@ -324,3 +324,22 @@ Receipt numbers, slug and links don't change. Desk staff don't see it.
 Action `saveLibraryDetails` (src/actions/setup.ts); no database change needed
 (existing libraries_update / memberships_update rules allow it).
 Tests: tests/e2e/library-details.spec.ts.
+
+## Fix: pay links in reminders; papers on the profile (3 Dec 2026)
+
+- Bug: the message filler removed the space before "—", so the gentle fee
+  reminder sent "…/p/<code>— Dhanyavaad". WhatsApp took the dash as part of
+  the link and the pay page said "ये लिंक काम नहीं कर रहा". Fixed in
+  fillTemplate; /p/ and /r/ pages now read only the leading code, so links
+  already sent work too. Unit test checks every default template the way
+  WhatsApp reads links; e2e opens the link with a stuck-on dash.
+- Messages with no link no longer end on "jama karein:".
+- Student links (pay, receipt, QR poster) use the main production address
+  (VERCEL_PROJECT_PRODUCTION_URL at build time) instead of whatever address
+  the owner had open.
+- Profile: new "कागज़" card under the name with the student photo and
+  Aadhaar as pictures (tap → full size in the app, "नई फ़ोटो लें" to
+  replace) and the family number with a call button. Missing ones show
+  "जोड़ें". Each file is signed separately, and "saved" no longer depends
+  on the link being made, so one bad file can't hide the other or make a
+  saved Aadhaar look missing.

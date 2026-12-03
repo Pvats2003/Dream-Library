@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatDay, type AppLocale } from "@/lib/dates";
 import { formatINR } from "@/lib/money";
 import { createClient } from "@/lib/supabase/server";
+import { cleanToken } from "@/lib/site";
 import { UPI_ID_RE, upiLink } from "@/lib/upi";
 import { waLink } from "@/lib/whatsapp";
 
@@ -27,7 +28,7 @@ type Info = {
 
 /** Public: the link in a fee reminder. Shows the amount and a UPI QR. */
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+  const token = cleanToken((await params).token);
   const supabase = await createClient();
   const [{ data }, t, locale] = await Promise.all([supabase.rpc("get_pay_info", { token }), getTranslations("pay"), getLocale() as Promise<AppLocale>]);
   const info = data as Info | null;

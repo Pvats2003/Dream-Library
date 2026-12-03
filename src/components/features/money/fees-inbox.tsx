@@ -20,6 +20,7 @@ import { waLink } from "@/lib/whatsapp";
 import dynamic from "next/dynamic";
 import type { PayTarget } from "./record-payment-sheet";
 import { SwipeRow } from "./swipe-row";
+import { siteOrigin } from "@/lib/site";
 
 // The pop-ups download after the list is on screen (see below), not before.
 const loadSheets = () => import("./fees-sheets").then((m) => m.FeesSheets);
@@ -83,7 +84,7 @@ export function FeesInbox({
     return () => clearTimeout(id);
   }, [invoices.length, t]);
 
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const origin = siteOrigin();
   const ctx = { today, locale, libraryName, origin, templates };
 
   function remind(inv: OpenInvoice) {

@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ReceiptView, type ReceiptData } from "@/components/features/money/receipt-view";
 import { createClient } from "@/lib/supabase/server";
+import { cleanToken } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Receipt", robots: { index: false, follow: false } };
 
 export default async function ReceiptPage({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
+  const token = cleanToken((await params).token);
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_receipt", { token });
   const locale = (await getLocale()) as "hi" | "en";
