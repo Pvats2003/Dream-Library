@@ -30,7 +30,7 @@ export function ShiftRing({ free, total, label, sublabel, ariaLabel }: { free: n
       </div>
       <figcaption className="text-center">
         <span className="block text-sm font-semibold leading-tight">{label}</span>
-        {sublabel ? <span className="block text-xs text-text-3 tabular">{sublabel}</span> : null}
+        {sublabel ? <span className="block text-[15px] text-text-3 tabular">{sublabel}</span> : null}
       </figcaption>
     </figure>
   );

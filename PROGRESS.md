@@ -287,3 +287,31 @@ Tests: local login limit raised (`sms_sent = 500`, local config only) and the e2
 - **QR form (student, not logged in):** parent's number, own photo and Aadhaar photo are required. Uploads go to `student-files/join/<join code>/…` — anyone with a valid link may only add images there (no read / change / delete); staff can view a file only when it belongs to a request or student of their library (works even after the QR link is reset). On approval the papers are copied onto the student. Requests show the photo, "आधार देखें" and the family number before approving. (Migration 0013; existing file rules rewritten so other folder names can't break them.)
 - **Install on phone:** web app manifest (LibraryOS, lamp icon, green theme, opens on Today, shortcuts "नया स्टूडेंट" and "फीस"), home-screen icons, "ऐप इंस्टॉल करें" card on More and a dismissable banner on Today. Android/computers: one tap (Chrome's install prompt). iPhone: the two Safari steps. Chrome reports no installability errors. The install UI loads after the screen opens (only a tiny listener is up front), so screen sizes stay within budget.
 - Tests: 8 new database tests (156 total), e2e updated + 2 new (admission blocked until papers or "later"; profile photo added later; QR form with papers; request shows Aadhaar) — 70 e2e pass.
+
+## QA + production-readiness pass (3 Dec 2026)
+
+Automated audit of all 24 screens at phone (light + dark) and desktop: console
+errors, failed requests, axe accessibility, text under 15px, tap targets.
+
+Fixed:
+- Receipts and Excel downloads still used the old indigo; libraries with the
+  old default colour now get the library green.
+- हिसाब: "₹X कम" under a loss read as "loss went down"; now बेहतर / खराब.
+- Seat map: fade on the edge when a hall is wider than the phone; seat numbers
+  ≥14px; spoken names match what's shown (sr-only text).
+- All remaining 13px/12px text raised to 15px (shift times, receipt footer,
+  pay page, join form, setup hints, QR poster link).
+- Tap targets: small buttons 44px; template insert chips 44px; Fees name links
+  taller hit area; setup −/+ buttons no longer squashed to 30px.
+- Fees "बाद में" button no longer announced as "और विकल्प".
+- Setup header/footer are proper landmarks; हिसाब chart is a real list; error
+  and not-found screens no longer add a second main area.
+- Errors: in-app error screen keeps the menu and re-fetches on "try again";
+  last-resort global error page; loading skeletons for हिसाब and More.
+- Security headers on every page (no framing, nosniff, referrer policy,
+  permissions policy); robots.txt keeps receipts/pay/join links out of search;
+  /dev/design hidden on the live site.
+- JS budgets +1–2 KB for the in-app error screen (see scripts/js-budget.mjs).
+
+Known and accepted: setup seat-layout preview tiles are 34px / 13px on phones
+(a dense diagram; − / + and the full seat map are full size).

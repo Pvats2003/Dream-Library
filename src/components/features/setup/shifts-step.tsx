@@ -57,7 +57,7 @@ export function ShiftsStep({ initial }: { initial: ShiftDraft[] }) {
             return (
               <div key={s.key} className="relative h-7">
                 <div
-                  className={cn("absolute inset-y-0 flex items-center rounded-[8px] px-2 text-xs font-semibold whitespace-nowrap", s.isFullDay ? "bg-brand/25 text-brand-soft-fg" : "bg-brand text-brand-fg")}
+                  className={cn("absolute inset-y-0 flex items-center rounded-[8px] overflow-hidden px-2 text-[15px] font-semibold whitespace-nowrap", s.isFullDay ? "bg-brand/25 text-brand-soft-fg" : "bg-brand text-brand-fg")}
                   style={{ left: `${((a - open) / (close - open)) * 100}%`, width: `${((b - a) / (close - open)) * 100}%` }}
                 >
                   {s.name}
@@ -65,7 +65,7 @@ export function ShiftsStep({ initial }: { initial: ShiftDraft[] }) {
               </div>
             );
           })}
-          <div className="flex justify-between text-xs text-text-3 tabular">
+          <div className="flex justify-between text-[15px] text-text-2 tabular">
             <span>{minutesToHHMM(open)}</span>
             <span>{minutesToHHMM(close)}</span>
           </div>

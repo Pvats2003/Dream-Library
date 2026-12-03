@@ -10,7 +10,9 @@ import zlib from "node:zlib";
 const BASE = process.argv[2] || "http://localhost:3100";
 // Limits in KB. The goal is 150 everywhere; screens with more on them get a
 // little room, set just above what they weigh now, so any growth is caught.
-const BUDGET = { "/welcome": 151, "/login": 154, "/today": 163, "/seats": 182, "/students": 163, "/fees": 169, "/more": 158 };
+// (+~2 KB in Dec 2026 for the in-app error screen that keeps the menu and
+// re-fetches the page on "try again".)
+const BUDGET = { "/welcome": 151, "/login": 155, "/today": 165, "/seats": 183, "/students": 165, "/fees": 171, "/more": 160 };
 const routes = process.argv[3] ? process.argv[3].split(",") : Object.keys(BUDGET);
 const phone = devices["Pixel 7"];
 

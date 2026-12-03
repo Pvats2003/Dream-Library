@@ -27,7 +27,7 @@ export const buttonVariants = cva(
       size: {
         md: "h-12 px-4 text-base",
         lg: "h-14 px-5 text-lg",
-        sm: "h-10 px-3 text-sm [&_svg]:size-4",
+        sm: "h-11 min-w-11 px-3 text-sm [&_svg]:size-4",
       },
       block: { true: "w-full" },
     },

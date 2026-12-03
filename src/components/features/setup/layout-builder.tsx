@@ -223,7 +223,7 @@ function ZoneCard({ z, update, onRemove }: { z: ZoneDraft; update: (p: Partial<Z
                       aria-label={s ? s.label : `${r + 1}-${c + 1}`}
                       style={{ gridColumnStart: x + 1, gridRowStart: r + 1 }}
                       className={cn(
-                        "grid aspect-square min-w-0 place-items-center overflow-hidden rounded-[6px] text-[10px] font-bold tabular sm:text-xs",
+                        "grid aspect-square min-w-0 place-items-center overflow-hidden rounded-[6px] text-[13px] font-bold tabular sm:text-[15px]",
                         s ? "bg-brand text-brand-fg" : "border border-dashed border-border-strong bg-transparent text-transparent",
                       )}
                     >

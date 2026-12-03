@@ -102,7 +102,7 @@ function TemplateCard({ k, lang, initial, libraryName }: { k: TemplateKey; lang:
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <span className="text-sm text-text-2">{t("insert")}</span>
         {VARS[k].map((v) => (
-          <button key={v} type="button" onClick={() => insert(v)} className="h-9 rounded-full border border-border-strong bg-surface-2 px-3 text-sm font-medium">
+          <button key={v} type="button" onClick={() => insert(v)} className="h-11 rounded-full border border-border-strong bg-surface-2 px-3.5 text-[15px] font-medium">
             + {t(`v_${v}` as "v_name")}
           </button>
         ))}

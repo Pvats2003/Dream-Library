@@ -62,7 +62,7 @@ test("desk staff only see the ready-made plans", async ({ page }) => {
 test("a student ticks Morning + Evening on the QR form and the owner approves with their own terms", async ({ page, browser }) => {
   await login(page, "9999900001");
   await page.goto("/more/join");
-  const link = (await page.locator(".poster p.text-xs").innerText()).trim();
+  const link = (await page.locator(".poster [data-join-link]").innerText()).trim();
 
   const student = await (await browser.newContext()).newPage();
   const phone = mobile();

@@ -401,7 +401,7 @@ export function SeatMap({
                   ) : null}
                 </div>
               </header>
-              <div className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pt-2 pb-1">
+              <HScroll>
                 <ul
                   key={rangeKey}
                   className="grid gap-1.5 sm:gap-2"
@@ -459,7 +459,7 @@ export function SeatMap({
                     );
                   })}
                 </ul>
-              </div>
+              </HScroll>
             </section>
           );
         })}
@@ -641,6 +641,46 @@ function SeatStateRow({ state, label }: { state: SeatState; label: string }) {
         <Icon className="size-5" aria-hidden />
         {t(state)}
       </p>
+    </div>
+  );
+}
+
+/**
+ * Sideways scroller for halls wider than the phone. A soft fade on the side
+ * that has more seats shows there is more to swipe to.
+ */
+function HScroll({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const left = el.scrollLeft > 2;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setEdge((e) => (e.left === left && e.right === right ? e : { left, right }));
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    if (el.firstElementChild) ro.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro.disconnect();
+    };
+  }, []);
+  const mask =
+    edge.left || edge.right
+      ? `linear-gradient(to right, ${edge.left ? "transparent, #000 36px" : "#000"}, ${edge.right ? "#000 calc(100% - 36px), transparent" : "#000"})`
+      : undefined;
+  return (
+    <div
+      ref={ref}
+      className="-mx-1 overflow-x-auto overscroll-x-contain px-1 pt-2 pb-1"
+      style={mask ? { maskImage: mask, WebkitMaskImage: mask } : undefined}
+    >
+      {children}
     </div>
   );
 }

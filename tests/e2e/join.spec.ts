@@ -14,7 +14,7 @@ const mobile = () => `6${String(Math.floor(Math.random() * 1e9)).padStart(9, "0"
 test("a student fills the QR form without logging in, and the owner confirms them", async ({ page, browser }) => {
   await login(page, "9999900001");
   await page.goto("/more/join");
-  const link = (await page.locator(".poster p.text-xs").innerText()).trim();
+  const link = (await page.locator(".poster [data-join-link]").innerText()).trim();
   const path = new URL(link).pathname;
 
   // Student on their own phone, not logged in.

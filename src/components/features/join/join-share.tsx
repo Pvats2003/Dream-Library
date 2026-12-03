@@ -47,7 +47,7 @@ export function JoinShare({
         <h2 className="mt-1 font-display text-[30px] leading-9 font-medium">{t("posterTitle")}</h2>
         <div className="mx-auto mt-4 w-full max-w-[260px] print:max-w-[420px]" dangerouslySetInnerHTML={{ __html: qrSvg }} />
         <p className="mt-3 text-base font-medium">{t("posterBody")}</p>
-        <p className="mt-2 text-xs break-all text-[#555]">{link}</p>
+        <p className="mt-2 text-[15px] break-all text-[#555]" data-join-link>{link}</p>
       </section>
 
       <div className="mx-auto mt-5 grid max-w-sm gap-2 print:hidden">

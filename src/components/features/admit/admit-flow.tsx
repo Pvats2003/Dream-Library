@@ -1091,7 +1091,7 @@ function SeatStep({
                           aria-pressed={chosen === s.id}
                           style={{ gridColumnStart: s.x + 1, gridRowStart: s.y + 1 }}
                           className={cn(
-                            "grid aspect-square place-items-center rounded-[8px] text-xs font-bold tabular",
+                            "grid aspect-square place-items-center rounded-[8px] text-[13px] font-bold tabular",
                             !free
                               ? "bg-surface-3 text-text-3 line-through"
                               : chosen === s.id

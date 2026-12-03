@@ -101,7 +101,7 @@ async function main() {
     // ---------------------------------------------------------------- library
     const lib = await one(
       `insert into public.libraries (name, slug, address, city, upi_id, whatsapp_number, brand_color, receipt_prefix, settings, setup_completed_at)
-       values ('Dream Library', 'dream-library', 'Near Kasim Bazar', 'Munger, Bihar', 'library@upi', '+919999900001', '#3B3FB6', 'DL',
+       values ('Dream Library', 'dream-library', 'Near Kasim Bazar', 'Munger, Bihar', 'library@upi', '+919999900001', '#0E5440', 'DL',
                $1, now()) returning id`,
       [JSON.stringify({ deposit_paise: rupees(500), late_fee_per_day_paise: 0, reminder_days: [7, 3, 1], open_min: 360, close_min: 1380 })],
     );

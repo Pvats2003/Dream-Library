@@ -33,6 +33,7 @@ export function SeatTile({
   more = 0,
   className,
   style,
+  "aria-label": spoken,
   ...props
 }: {
   state: SeatState;
@@ -56,15 +57,16 @@ export function SeatTile({
       style={style}
       {...props}
     >
+      {spoken ? <span className="sr-only">{spoken}</span> : null}
       {/* desk edge */}
       <span aria-hidden className="absolute top-[3px] right-[18%] left-[18%] h-[3px] rounded-full bg-current opacity-30" />
       {showInitials ? (
         <>
-          <span className="text-[clamp(12px,30cqw,19px)] leading-none font-bold">{initials}</span>
-          <span className="mt-[3px] text-[clamp(11px,26cqw,15px)] leading-none font-bold opacity-90">{label}</span>
+          <span className="text-[clamp(13px,30cqw,19px)] leading-none font-bold" aria-hidden>{initials}</span>
+          <span className="mt-[3px] text-[clamp(14px,28cqw,16px)] leading-none font-bold opacity-90" aria-hidden={spoken ? true : undefined}>{label}</span>
         </>
       ) : (
-        <span className={cn("text-[clamp(12px,30cqw,17px)] leading-none font-bold", state === "inactive" && "line-through")}>{label}</span>
+        <span className={cn("text-[clamp(14px,30cqw,17px)] leading-none font-bold", state === "inactive" && "line-through")} aria-hidden={spoken ? true : undefined}>{label}</span>
       )}
       {state === "overdue" ? (
         <AlertCircle className="absolute -top-1.5 -right-1.5 size-[18px] rounded-full bg-surface text-danger" aria-hidden />

@@ -140,7 +140,7 @@ export function JoinForm({
             <LogoMark className="size-10 rounded-[12px]" />
             <div>
               <p className="text-base font-semibold">{libraryName}</p>
-              {city ? <p className="text-xs text-text-3">{city}</p> : null}
+              {city ? <p className="text-[15px] text-text-2">{city}</p> : null}
             </div>
           </div>
           <Segmented

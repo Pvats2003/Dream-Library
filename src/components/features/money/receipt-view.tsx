@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { dateInTz, formatDay, type AppLocale } from "@/lib/dates";
 import { amountInWords, formatINR } from "@/lib/money";
 
+const LEGACY_BRAND = "#3b3fb6";
+const LIBRARY_GREEN = "#0e5440";
+
 export type ReceiptData = {
   library_name: string;
   city: string | null;
@@ -82,7 +85,10 @@ export function ReceiptView({ r, locale }: { r: ReceiptData; locale: AppLocale }
     }
   }
 
-  const brand = r.brand_color && /^#[0-9a-f]{6}$/i.test(r.brand_color) ? r.brand_color : "#3b3fb6";
+  // Libraries made before the reading-room look still carry the old default
+  // indigo; their receipts get the library green like the rest of the app.
+  const brand =
+    r.brand_color && /^#[0-9a-f]{6}$/i.test(r.brand_color) && r.brand_color.toLowerCase() !== LEGACY_BRAND ? r.brand_color : LIBRARY_GREEN;
   const ink = inkOn(brand);
   const monogram = r.library_name.trim().charAt(0).toUpperCase();
   const seatShift = [r.seat_label ? t("seatValue", { label: r.seat_label }) : null, r.shift_name].filter(Boolean).join(" · ");
@@ -154,7 +160,7 @@ export function ReceiptView({ r, locale }: { r: ReceiptData; locale: AppLocale }
           <footer className="mt-6 border-t border-[#eeebe3] px-6 pt-4 pb-5 text-center">
             <p className="font-display text-base text-[#3a3a4e]">{t("thanks")}</p>
             {r.whatsapp_number ? <p className="mt-1 text-sm text-[#55556a] tabular">WhatsApp {r.whatsapp_number.replace(/^\+91/, "+91 ")}</p> : null}
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-[13px] text-[#6b6a7a]">
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-[15px] text-[#5b5a6a]">
               <span className="inline-block size-2 rounded-[3px]" style={{ background: brand }} aria-hidden />
               {t("poweredBy")}
             </p>

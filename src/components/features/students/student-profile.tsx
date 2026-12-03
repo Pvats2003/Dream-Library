@@ -620,7 +620,7 @@ function Payments({
                       </span>
                     </div>
                     {p.reversalReason ? (
-                      <p className="text-xs text-danger">
+                      <p className="text-[15px] text-danger">
                         {t("reversedLabel", { reason: p.reversalReason })}
                       </p>
                     ) : null}

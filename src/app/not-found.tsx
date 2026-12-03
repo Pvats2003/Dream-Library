@@ -3,10 +3,12 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 
+// A section, not a main area: inside the app this already sits in the
+// app's main area, and two main areas confuse screen readers.
 export default async function NotFound() {
   const t = await getTranslations("common");
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
+    <section className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center px-6 text-center">
       <div className="mb-5 grid size-14 place-items-center rounded-full bg-surface-2 text-text-3">
         <Compass className="size-7" aria-hidden />
       </div>
@@ -15,6 +17,6 @@ export default async function NotFound() {
       <Link href="/today" className={buttonVariants({ className: "mt-8" })}>
         {t("goHome")}
       </Link>
-    </main>
+    </section>
   );
 }

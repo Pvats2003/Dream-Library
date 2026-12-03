@@ -13,14 +13,14 @@ test("tap a seat, move the student to a free seat, then undo", async ({ page }) 
   await login(page, "9999900001");
   await page.goto("/seats");
   const taken = page.getByRole("button", { name: /^सीट \S+, [^ख]/ }).first();
-  const fromLabel = (await taken.getAttribute("aria-label"))!.match(/^सीट (\S+),/)![1];
+  const fromLabel = (await taken.locator(".sr-only").innerText()).match(/^सीट (\S+),/)![1];
   await taken.click();
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("heading", { name: `सीट ${fromLabel}` })).toBeVisible();
   await sheet.getByRole("button", { name: "सीट बदलें" }).first().click();
 
   const free = page.getByRole("button", { name: /^सीट \S+, खाली$/ }).first();
-  const toLabel = (await free.getAttribute("aria-label"))!.match(/^सीट (\S+),/)![1];
+  const toLabel = (await free.locator(".sr-only").innerText()).match(/^सीट (\S+),/)![1];
   await free.click();
   await expect(page.getByText(new RegExp(`अब सीट ${toLabel} पर`))).toBeVisible();
   await page.getByRole("button", { name: "वापस करें" }).click();

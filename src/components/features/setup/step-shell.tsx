@@ -39,8 +39,8 @@ export function StepShell({
   const next = SETUP_STEPS[step] ?? "/setup/done";
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur">
-        <div className="pt-safe mx-auto flex h-16 max-w-2xl items-center gap-3 px-4">
+      <header className="sticky top-0 z-20 border-b border-border bg-bg/95 backdrop-blur">
+        <nav aria-label={t("stepOf", { step, total })} className="pt-safe mx-auto flex h-16 max-w-2xl items-center gap-3 px-4">
           {prev && step > 2 ? (
             <Link href={prev} className="-ml-2 grid size-12 place-items-center rounded-full text-text-2 hover:bg-surface-2" aria-label={t("back")}>
               <ArrowLeft className="size-6" aria-hidden />
@@ -53,9 +53,9 @@ export function StepShell({
               <span key={s} className={cn("h-1.5 flex-1 rounded-full", i < step ? "bg-brand" : "bg-surface-3")} />
             ))}
           </div>
-          <span className="text-sm text-text-3 tabular">{t("stepOf", { step, total })}</span>
-        </div>
-      </div>
+          <span className="text-[15px] text-text-2 tabular">{t("stepOf", { step, total })}</span>
+        </nav>
+      </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-6">
         <h1 className="font-display text-[30px] leading-[1.2] font-medium tracking-tight">{title}</h1>
         {hint ? <p className="mt-1.5 text-base text-text-2">{hint}</p> : null}
@@ -66,7 +66,7 @@ export function StepShell({
           </p>
         ) : null}
       </main>
-      <div className="pb-safe sticky bottom-0 border-t border-border bg-bg/95 backdrop-blur">
+      <footer className="pb-safe sticky bottom-0 border-t border-border bg-bg/95 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
           {!hideSkip ? (
             <Link href={next} className={buttonVariants({ variant: "ghost", size: "lg" })}>
@@ -78,8 +78,8 @@ export function StepShell({
             {pending ? t("saving") : (saveLabel ?? t("saveNext"))}
           </Button>
         </div>
-        <p className="pb-2 text-center text-xs text-text-3">{t("laterHint")}</p>
-      </div>
+        <p className="pb-2 text-center text-[15px] text-text-2">{t("laterHint")}</p>
+      </footer>
     </div>
   );
 }
@@ -102,7 +102,7 @@ export function Stepper({ value, onChange, min, max, label }: { value: number; o
     <div className="flex h-12 items-center rounded-[12px] border border-border-strong bg-surface" role="group" aria-label={label}>
       <button
         type="button"
-        className="grid h-full w-12 place-items-center text-2xl font-semibold text-text-2 disabled:opacity-30"
+        className="grid h-full w-12 shrink-0 place-items-center text-2xl font-semibold text-text-2 disabled:opacity-30"
         onClick={() => onChange(Math.max(min, value - 1))}
         disabled={value <= min}
         aria-label={`${label} −1`}
@@ -122,7 +122,7 @@ export function Stepper({ value, onChange, min, max, label }: { value: number; o
       />
       <button
         type="button"
-        className="grid h-full w-12 place-items-center text-2xl font-semibold text-text-2 disabled:opacity-30"
+        className="grid h-full w-12 shrink-0 place-items-center text-2xl font-semibold text-text-2 disabled:opacity-30"
         onClick={() => onChange(Math.min(max, value + 1))}
         disabled={value >= max}
         aria-label={`${label} +1`}

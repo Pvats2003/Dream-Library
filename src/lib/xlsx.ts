@@ -48,7 +48,7 @@ export async function toXlsx(sheets: Sheet[], creator: string): Promise<Buffer> 
     }
     const head = ws.getRow(1);
     head.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    head.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF3B3FB6" } };
+    head.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0E5440" } };
     head.height = 22;
     head.alignment = { vertical: "middle" };
     if (sheet.rows.length > 0) ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: sheet.columns.length } };

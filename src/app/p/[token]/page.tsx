@@ -55,7 +55,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
         <LogoMark className="size-10 rounded-[12px]" />
         <div>
           <p className="text-base font-semibold">{info.library_name}</p>
-          {info.city ? <p className="text-xs text-text-3">{info.city}</p> : null}
+          {info.city ? <p className="text-[15px] text-text-2">{info.city}</p> : null}
         </div>
       </div>
 
@@ -82,7 +82,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
             <>
               <div className="mx-auto mt-6 w-64 rounded-[16px] bg-white p-3" dangerouslySetInnerHTML={{ __html: qr }} />
               <p className="mt-2 text-center text-sm text-text-2">{t("scan")}</p>
-              <p className="text-center text-xs text-text-3">{t("upiId", { id: info.upi_id! })}</p>
+              <p className="text-center text-[15px] text-text-2">{t("upiId", { id: info.upi_id! })}</p>
               <a href={link} className={buttonVariants({ size: "lg", block: true, className: "mt-5" })}>
                 <Smartphone aria-hidden />
                 {t("openApp")}

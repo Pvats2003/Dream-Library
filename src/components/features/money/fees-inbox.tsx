@@ -256,7 +256,7 @@ export function FeesInbox({
                         ) : null}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">
-                            <Link href={`/students/${inv.studentId}`} className="relative min-w-0 truncate text-base font-semibold hover:underline">
+                            <Link href={`/students/${inv.studentId}`} className="relative -my-2.5 min-w-0 truncate py-2.5 text-base font-semibold hover:underline">
                               {inv.studentName}
                             </Link>
                             <span className="shrink-0 text-lg font-bold tabular">{formatINR(inv.owed)}</span>
@@ -284,7 +284,7 @@ export function FeesInbox({
                                 <MessageCircle aria-hidden />
                                 {t("remind")}
                               </Button>
-                              <Button size="sm" variant="ghost" className="h-12 px-3 text-[15px]" aria-label={t("moreActions")} onClick={() => setSnoozeFor(inv)}>
+                              <Button size="sm" variant="ghost" className="h-12 px-3 text-[15px]" onClick={() => setSnoozeFor(inv)}>
                                 {t("laterShort")}
                               </Button>
                             </div>
@@ -314,7 +314,7 @@ export function FeesInbox({
                   <Avatar name={p.studentName} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-3">
-                      <Link href={`/students/${p.studentId}`} className="min-w-0 truncate text-base font-semibold hover:underline">
+                      <Link href={`/students/${p.studentId}`} className="-my-2.5 min-w-0 truncate py-2.5 text-base font-semibold hover:underline">
                         {p.studentName}
                       </Link>
                       <span className="shrink-0 text-base font-semibold text-text-2 tabular">{formatINR(p.pricePaise)}</span>
