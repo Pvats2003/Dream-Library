@@ -343,3 +343,10 @@ Tests: tests/e2e/library-details.spec.ts.
   "जोड़ें". Each file is signed separately, and "saved" no longer depends
   on the link being made, so one bad file can't hide the other or make a
   saved Aadhaar look missing.
+
+## Photos from the gallery (3 Dec 2026)
+
+Every photo picker (admission, QR form, profile papers card + its viewer)
+now has "गैलरी से चुनें" under the camera tile, for photos already on the
+phone (e.g. an Aadhaar photo sent on WhatsApp). Shared component
+src/components/patterns/gallery-button.tsx. Tests pick from the gallery.

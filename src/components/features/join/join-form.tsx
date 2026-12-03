@@ -1,5 +1,6 @@
 "use client";
 
+import { GalleryButton } from "@/components/patterns/gallery-button";
 import { Camera, Check, CircleCheck, IdCard, Loader2, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -275,6 +276,7 @@ export function JoinForm({
                   {photo && !photo.path ? t("uploading") : photo ? t("change") : t("takePhoto")}
                 </button>
                 <input ref={photoRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => pick("photo", e.target.files?.[0])} />
+                <GalleryButton label={t("photo")} onFile={(f) => pick("photo", f)} disabled={Boolean(photo && !photo.path)} />
               </div>
               <div>
                 <p className="mb-2 text-base font-semibold">{t("aadhaar")}</p>
@@ -290,6 +292,7 @@ export function JoinForm({
                   {aadhaar && !aadhaar.path ? t("uploading") : aadhaar ? t("aadhaarDone") : t("takeAadhaar")}
                 </button>
                 <input ref={idRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => pick("id", e.target.files?.[0])} />
+                <GalleryButton label={t("aadhaar")} onFile={(f) => pick("id", f)} disabled={Boolean(aadhaar && !aadhaar.path)} />
               </div>
             </div>
             <p className="-mt-2 flex items-center gap-1.5 text-[15px] text-text-2">

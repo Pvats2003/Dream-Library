@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { setStudentPapers } from "@/actions/students";
+import { GalleryButton } from "@/components/patterns/gallery-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { toast } from "@/components/ui/toast";
@@ -118,6 +119,7 @@ export function PapersCard({
                 </span>
               </button>
             )}
+            {!has ? <GalleryButton label={label} onFile={(f) => upload(kind, f)} disabled={busy !== null} className="bg-surface/60" /> : null}
           </li>
         ))}
       </ul>
@@ -167,6 +169,7 @@ export function PapersCard({
                 </a>
               ) : null}
             </div>
+            <GalleryButton label={open.label} onFile={(f) => upload(open.kind, f)} disabled={busy !== null} className="mt-2 h-12" />
           </div>
         ) : null}
       </Sheet>

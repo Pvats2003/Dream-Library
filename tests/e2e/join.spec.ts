@@ -26,7 +26,8 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await student.getByRole("checkbox", { name: /Morning/ }).click();
   await student.locator("#j-guardian").fill("9876509876");
   await student.locator('input[type=file][capture="user"]').setInputFiles(TINY_PNG);
-  await student.locator('input[type=file][capture="environment"]').setInputFiles(TINY_PNG);
+  // Aadhaar picked from the gallery (often a photo sent on WhatsApp).
+  await student.locator("input[data-gallery]").nth(1).setInputFiles(TINY_PNG);
   await expect(student.getByText("आधार जुड़ गया")).toBeVisible({ timeout: 15_000 });
   await student.getByRole("button", { name: "भेजें" }).click();
   await expect(student.getByText("धन्यवाद, QR!")).toBeVisible();

@@ -85,7 +85,9 @@ test("a student admitted without papers shows कागज़ बाकी, and 
 
   const papers = page.getByRole("region", { name: "कागज़ बाकी हैं" });
   await expect(papers).toBeVisible();
-  await page.locator('section[aria-labelledby="papers"] input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  // Added from the gallery (a photo already on the phone), not the camera.
+  await expect(papers.getByRole("button", { name: "स्टूडेंट की फ़ोटो: गैलरी से चुनें" })).toBeVisible();
+  await papers.locator("input[data-gallery]").first().setInputFiles(TINY_PNG);
   await expect(page.getByText("फ़ोटो जुड़ गई")).toBeVisible({ timeout: 15_000 });
   // The photo now shows as a picture that opens full size inside the app.
   await papers.getByRole("button", { name: /स्टूडेंट की फ़ोटो.*देखें/ }).click();

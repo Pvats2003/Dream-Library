@@ -16,7 +16,8 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "The link may be old.",
     "noPermissionTitle": "You can't see this",
-    "noPermissionBody": "Ask the library owner if you need it."
+    "noPermissionBody": "Ask the library owner if you need it.",
+    "fromGallery": "Choose from gallery"
   },
   "welcome": {
     "title": "Namaste!",

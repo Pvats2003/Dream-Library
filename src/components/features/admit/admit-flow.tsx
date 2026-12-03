@@ -1,5 +1,6 @@
 "use client";
 
+import { GalleryButton } from "@/components/patterns/gallery-button";
 import { ArrowLeft, Camera, Check, CircleCheck, IdCard, KeyRound, Loader2, MessageCircle, RefreshCw, SlidersHorizontal, Star, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -956,6 +957,7 @@ function PhotoPickers({
           {photo?.uploading ? t("uploading") : photo ? t("changePhoto") : t("takePhoto")}
         </button>
         <input ref={photoRef} type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+        <GalleryButton label={t("photoLabel")} onFile={onPhoto} disabled={Boolean(photo?.uploading)} />
       </div>
       <div>
         <p className="mb-2 text-sm font-semibold text-text-2">{t("aadhaarLabel")}</p>
@@ -968,6 +970,7 @@ function PhotoPickers({
           {idProof?.uploading ? t("uploading") : idProof ? t("aadhaarDone") : t("takeAadhaar")}
         </button>
         <input ref={idRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => onId(e.target.files?.[0])} />
+        <GalleryButton label={t("aadhaarLabel")} onFile={onId} disabled={Boolean(idProof?.uploading)} />
       </div>
     </div>
   );

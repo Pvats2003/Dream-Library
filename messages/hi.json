@@ -16,7 +16,8 @@
     "notFoundTitle": "ये पेज नहीं मिला",
     "notFoundBody": "शायद लिंक पुराना है।",
     "noPermissionTitle": "ये देखने की अनुमति नहीं है",
-    "noPermissionBody": "ज़रूरत हो तो लाइब्रेरी के मालिक से कहें।"
+    "noPermissionBody": "ज़रूरत हो तो लाइब्रेरी के मालिक से कहें।",
+    "fromGallery": "गैलरी से चुनें"
   },
   "welcome": {
     "title": "नमस्ते!",
