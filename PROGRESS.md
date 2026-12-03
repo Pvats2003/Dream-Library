@@ -315,3 +315,12 @@ Fixed:
 
 Known and accepted: setup seat-layout preview tiles are 34px / 13px on phones
 (a dense diagram; − / + and the full seat map are full size).
+
+## Library details editor (3 Dec 2026)
+
+More → tap the library card → "लाइब्रेरी की जानकारी": owner/manager (settings
+permission) edits library name, address, city and their own greeting name.
+Receipt numbers, slug and links don't change. Desk staff don't see it.
+Action `saveLibraryDetails` (src/actions/setup.ts); no database change needed
+(existing libraries_update / memberships_update rules allow it).
+Tests: tests/e2e/library-details.spec.ts.

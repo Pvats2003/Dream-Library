@@ -186,6 +186,36 @@ export async function savePaymentDetails(input: { upiId: string; whatsapp: strin
   return { ok: true };
 }
 
+/**
+ * The library's own details (name, address, city) and, for owners/managers,
+ * the name they're greeted by. Receipt numbers and links stay as they are.
+ */
+export async function saveLibraryDetails(input: { name: string; address: string; city: string; yourName: string }): Promise<SetupResult> {
+  const v = z
+    .object({
+      name: z.string().trim().min(1).max(120),
+      address: z.string().trim().max(200),
+      city: z.string().trim().max(120),
+      yourName: z.string().trim().max(120),
+    })
+    .safeParse(input);
+  if (!v.success) return { ok: false, error: "invalid" };
+  const membership = await requireSettings().catch(() => null);
+  if (!membership) return { ok: false, error: "noPermission" };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("libraries")
+    .update({ name: v.data.name, address: v.data.address || null, city: v.data.city || null })
+    .eq("id", membership.libraryId);
+  if (error) return { ok: false, error: "failed" };
+  if (v.data.yourName && v.data.yourName !== membership.displayName && membership.permissions.can_manage_staff) {
+    const { error: e2 } = await supabase.from("memberships").update({ display_name: v.data.yourName }).eq("id", membership.membershipId);
+    if (e2) return { ok: false, error: "failed" };
+  }
+  refreshAll();
+  return { ok: true };
+}
+
 export async function addStaff(input: {
   name: string;
   phone: string;

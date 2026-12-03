@@ -264,7 +264,19 @@
     "payFeedback": "Sound when money comes in",
     "payFeedbackHint": "A soft buzz and tick when you record a payment.",
     "off": "Off",
-    "on": "On"
+    "on": "On",
+    "editLibrary": "Library details",
+    "editHint": "Change name, address or city",
+    "address": "Address",
+    "addressPlaceholder": "e.g. Near Kasim Bazar",
+    "addressHint": "Shown on receipts and the payment page",
+    "yourNameHint": "Today greets you by this name",
+    "save": "Save",
+    "saved": "Details saved",
+    "failed": "Couldn't save, please try again",
+    "nameRequired": "Enter the library's name",
+    "whereShown": "The new name shows everywhere — receipts, WhatsApp messages, the QR poster and the payment page. Receipt numbers stay the same.",
+    "noChanges": "Nothing changed"
   },
   "noLibrary": {
     "title": "Your account isn't linked to a library",

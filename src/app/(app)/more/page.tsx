@@ -1,4 +1,4 @@
-import { ChevronRight, Download, FileSpreadsheet, FileText, LogOut, MessageCircle, NotebookPen, QrCode, Settings } from "lucide-react";
+import { ChevronRight, Download, FileSpreadsheet, FileText, LogOut, MessageCircle, NotebookPen, Pencil, QrCode, Settings } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
@@ -38,16 +38,37 @@ export default async function MorePage() {
     <div className="flex max-w-2xl flex-col gap-6">
       <PageHeader title={t("title")} />
 
-      <Card className="-mt-2 flex items-center gap-4 p-4">
-        <LogoMark className="size-12 rounded-[14px]" />
-        <div className="min-w-0">
-          <p className="truncate text-lg font-semibold">{library.name}</p>
-          <p className="truncate text-sm text-text-2">
-            {library.city ? `${library.city} · ` : ""}
-            {t("yourRole", { role: t(ROLE_KEY[membership.role]) })}
-          </p>
-        </div>
-      </Card>
+      {membership.permissions.can_edit_settings ? (
+        <Link
+          href="/more/library"
+          className="-mt-2 flex items-center gap-4 rounded-[18px] border border-border/70 bg-surface p-4 shadow-sm transition-colors hover:bg-surface-2"
+        >
+          <LogoMark className="size-12 rounded-[14px]" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-lg font-semibold">{library.name}</span>
+            <span className="block truncate text-[15px] text-text-2">
+              {library.city ? `${library.city} · ` : ""}
+              {t("yourRole", { role: t(ROLE_KEY[membership.role]) })}
+            </span>
+            <span className="mt-0.5 inline-flex items-center gap-1 text-[15px] font-semibold text-brand-soft-fg">
+              <Pencil className="size-4" aria-hidden />
+              {t("editHint")}
+            </span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-text-3" aria-hidden />
+        </Link>
+      ) : (
+        <Card className="-mt-2 flex items-center gap-4 p-4">
+          <LogoMark className="size-12 rounded-[14px]" />
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold">{library.name}</p>
+            <p className="truncate text-[15px] text-text-2">
+              {library.city ? `${library.city} · ` : ""}
+              {t("yourRole", { role: t(ROLE_KEY[membership.role]) })}
+            </p>
+          </div>
+        </Card>
+      )}
 
       <InstallApp />
 
