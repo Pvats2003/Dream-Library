@@ -149,7 +149,15 @@
     "autoAssignHint": "हर स्टूडेंट को उनकी शिफ्ट में खाली सीट मिलेगी (लड़कियों वाला हॉल छोड़कर)। बाद में कोई भी सीट बदल सकते हैं।",
     "showAllStranded": "सभी {count} देखें",
     "autoAssignDone": "{placed, plural, one {1 स्टूडेंट को} other {# स्टूडेंट को}} नई सीट मिल गई",
-    "autoAssignSome": "{placed} को नई सीट मिली। {left} के लिए खाली सीट नहीं मिली — उन्हें हाथ से दें।"
+    "autoAssignSome": "{placed} को नई सीट मिली। {left} के लिए खाली सीट नहीं मिली — उन्हें हाथ से दें।",
+    "assignBanner": "{name} को कौन-सी सीट देनी है? किसी खाली सीट पर टैप करें",
+    "assigned": "{name} को सीट {label} मिल गई",
+    "seatlessTitle": "{count, plural, one {1 स्टूडेंट बिना सीट के} other {# स्टूडेंट बिना सीट के}}",
+    "seatlessBody": "इनका प्लान चल रहा है पर सीट नहीं दी गई। \"सीट दें\" दबाएँ, फिर किसी खाली सीट पर टैप करें।",
+    "pickSeat": "सीट दें",
+    "seatHereTitle": "बिना सीट वाले स्टूडेंट को यहाँ बिठाएँ",
+    "seatHereBody": "इनका समय इस सीट पर खाली है:",
+    "seatHereAction": "यह सीट दें"
   },
   "students": {
     "title": "स्टूडेंट",
@@ -548,7 +556,8 @@
     "paperOpenFull": "पूरी खोलें",
     "paperNotLoading": "फ़ोटो सेव है, पर अभी खुल नहीं रही।",
     "paperReload": "दोबारा खोलें",
-    "close": "बंद करें"
+    "close": "बंद करें",
+    "chooseSeat": "सीट दें"
   },
   "setup": {
     "stepOf": "{total} में से {step}",

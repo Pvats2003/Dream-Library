@@ -100,6 +100,44 @@ export async function getSeatBoard(libraryId: string, onDate: string): Promise<Z
   return result.filter((z) => z.seats.length > 0);
 }
 
+/**
+ * Students with a current or upcoming plan but no seat (e.g. a QR form
+ * approved without one). Shown on the seat map so they can be given a seat.
+ */
+export async function getSeatless(libraryId: string, onDate: string): Promise<SeatOccupant[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("subscriptions")
+    .select("id, shift_id, shift_ids, time_blocks, end_date, status, student:students!inner(id, name, phone, status)")
+    .eq("library_id", libraryId)
+    .in("status", ["active", "paused", "upcoming"])
+    .gte("end_date", onDate)
+    .is("seat_id", null)
+    .neq("student.status", "left")
+    .is("student.deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) throw error;
+  return data.map((s) => {
+    const blocks = parseBlocks(s.time_blocks);
+    const [startMin, endMin] = blocksSpan(blocks);
+    return {
+      subscriptionId: s.id,
+      studentId: s.student.id,
+      studentName: s.student.name,
+      phone: s.student.phone,
+      shiftId: s.shift_id,
+      shiftIds: s.shift_ids,
+      blocks,
+      startMin,
+      endMin,
+      endDate: s.end_date,
+      hasDues: false,
+      status: s.status as SeatOccupant["status"],
+    };
+  });
+}
+
 /** "Ending soon" means the plan ends within this many days. */
 export const EXPIRING_DAYS = 7;
 export function isEndingSoon(endDate: string, today: string) {

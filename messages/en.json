@@ -149,7 +149,15 @@
     "autoAssignHint": "Each student gets a free seat in their own shift (girls' hall skipped). You can change any seat later.",
     "showAllStranded": "See all {count}",
     "autoAssignDone": "{placed, plural, one {1 student has} other {# students have}} a new seat",
-    "autoAssignSome": "{placed} got a new seat. No free seat for {left} — place them by hand."
+    "autoAssignSome": "{placed} got a new seat. No free seat for {left} — place them by hand.",
+    "assignBanner": "Which seat for {name}? Tap a free seat",
+    "assigned": "{name} now has seat {label}",
+    "seatlessTitle": "{count, plural, one {1 student has no seat} other {# students have no seat}}",
+    "seatlessBody": "Their plan is running but no seat was given. Tap \"Give seat\", then tap a free seat.",
+    "pickSeat": "Give seat",
+    "seatHereTitle": "Seat a student who has no seat",
+    "seatHereBody": "Their time is free on this seat:",
+    "seatHereAction": "Give this seat"
   },
   "students": {
     "title": "Students",
@@ -548,7 +556,8 @@
     "paperOpenFull": "Open full",
     "paperNotLoading": "The photo is saved but isn't opening right now.",
     "paperReload": "Try again",
-    "close": "Close"
+    "close": "Close",
+    "chooseSeat": "Give a seat"
   },
   "setup": {
     "stepOf": "Step {step} of {total}",

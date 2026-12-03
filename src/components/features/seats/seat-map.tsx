@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, ArrowRightLeft, Wand2, Flame, MessageCircle, Minus, Phone, Plus, UserRound, Venus, X } from "lucide-react";
+import { AlertTriangle, Armchair, ArrowRightLeft, Wand2, Flame, MessageCircle, Minus, Phone, Plus, UserRound, Venus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -105,12 +105,18 @@ function useLiveSeats(libraryId: string) {
 
 export function SeatMap({
   zones,
+  seatless,
+  assignId,
   shifts,
   today,
   usage,
   libraryId,
 }: {
   zones: MapZone[];
+  /** Students with a plan but no seat. */
+  seatless: MapOccupant[];
+  /** Opened from a profile's "सीट दें": start placing this plan straight away. */
+  assignId?: string;
   shifts: MapShift[];
   today: string;
   usage: Record<string, number>;
@@ -127,7 +133,12 @@ export function SeatMap({
   // Start big enough to tap (48px+); "−" shows the whole hall at once.
   const [zoom, setZoom] = useState(1);
   const [openSeat, setOpenSeat] = useState<string | null>(null);
-  const [moving, setMoving] = useState<{ occupant: MapOccupant; fromSeat: MapSeat } | null>(null);
+  // fromSeat is null when giving a seat to someone who has none.
+  const [moving, setMoving] = useState<{ occupant: MapOccupant; fromSeat: MapSeat | null } | null>(() => {
+    const o = assignId ? seatless.find((x) => x.subscriptionId === assignId) : undefined;
+    return o ? { occupant: o, fromSeat: null } : null;
+  });
+  const [showAllSeatless, setShowAllSeatless] = useState(false);
   const [flash, setFlash] = useState<Set<string>>(() => new Set());
   const [showAllStranded, setShowAllStranded] = useState(false);
   const [autoBusy, setAutoBusy] = useState(false);
@@ -187,7 +198,13 @@ export function SeatMap({
   const allSeats = useMemo(() => zones.flatMap((z) => z.seats.map((s) => ({ ...s, zone: z }))), [zones]);
   const selected = allSeats.find((s) => s.id === openSeat) ?? null;
 
-  function doMove(occupant: MapOccupant, to: MapSeat, from: MapSeat, isUndo = false) {
+  /** Leave the "?assign=" link once it has been used, so a reload doesn't restart it. */
+  function settle() {
+    if (assignId) router.replace("/seats", { scroll: false });
+    else router.refresh();
+  }
+
+  function doMove(occupant: MapOccupant, to: MapSeat, from: MapSeat | null, isUndo = false) {
     start(async () => {
       const res = await moveSeat(occupant.subscriptionId, to.id);
       if (!res.ok) {
@@ -197,14 +214,29 @@ export function SeatMap({
       }
       pulse([to.id]);
       setMoving(null);
-      router.refresh();
-      if (!isUndo) {
-        // No "undo" back to a seat that has been removed from the hall.
-        toast(
-          t("moved", { name: occupant.studentName, label: to.label }),
-          from.isActive ? { action: { label: t("undo"), onClick: () => doMove(occupant, from, to, true) } } : {},
-        );
+      setOpenSeat(null);
+      settle();
+      if (isUndo) return;
+      if (!from) {
+        // Undo = back to no seat.
+        toast(t("assigned", { name: occupant.studentName, label: to.label }), {
+          action: {
+            label: t("undo"),
+            onClick: () =>
+              start(async () => {
+                const r = await vacateSeat(occupant.subscriptionId);
+                if (!r.ok) return void toast(t("errFailed"), { tone: "error" });
+                router.refresh();
+              }),
+          },
+        });
+        return;
       }
+      // No "undo" back to a seat that has been removed from the hall.
+      toast(
+        t("moved", { name: occupant.studentName, label: to.label }),
+        from.isActive ? { action: { label: t("undo"), onClick: () => doMove(occupant, from, to, true) } } : {},
+      );
     });
   }
 
@@ -308,8 +340,15 @@ export function SeatMap({
       {moving ? (
         <div className="sticky top-2 z-30 mt-3 flex items-center gap-3 rounded-[14px] bg-text px-4 py-3 text-bg shadow-[var(--shadow-pop)]" role="status">
           <ArrowRightLeft className="size-5 shrink-0" aria-hidden />
-          <p className="flex-1 text-base font-medium">{t("moveBanner", { name: moving.occupant.studentName })}</p>
-          <button type="button" onClick={() => setMoving(null)} className="flex h-12 items-center gap-1 rounded-[10px] px-2 font-semibold">
+          <p className="flex-1 text-base font-medium">
+            {t(moving.fromSeat ? "moveBanner" : "assignBanner", { name: moving.occupant.studentName })}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setMoving(null);
+              if (assignId) router.replace("/seats", { scroll: false });
+            }} className="flex h-12 items-center gap-1 rounded-[10px] px-2 font-semibold">
             <X className="size-5" aria-hidden />
             {t("cancelMove")}
           </button>
@@ -355,6 +394,43 @@ export function SeatMap({
           {stranded.length > 3 && !showAllStranded ? (
             <Button variant="ghost" block className="mt-1" onClick={() => setShowAllStranded(true)}>
               {t("showAllStranded", { count: stranded.length })}
+            </Button>
+          ) : null}
+        </section>
+      ) : null}
+
+      {seatless.length > 0 && !moving ? (
+        <section className="mt-4 rounded-[20px] border border-info/40 bg-info-soft p-4" aria-labelledby="seatless">
+          <h2 id="seatless" className="flex items-center gap-2 text-lg font-semibold">
+            <Armchair className="size-5 shrink-0 text-info" aria-hidden />
+            {t("seatlessTitle", { count: seatless.length })}
+          </h2>
+          <p className="mt-1 text-[15px] text-text-2">{t("seatlessBody")}</p>
+          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-[18px] border border-border/70 bg-surface shadow-sm">
+            {(showAllSeatless ? seatless : seatless.slice(0, 3)).map((occupant) => (
+              <li key={occupant.subscriptionId} className="flex items-center gap-3 px-3 py-2.5">
+                <Avatar name={occupant.studentName} className="size-10 text-sm" />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-base font-semibold">{occupant.studentName}</p>
+                  <p className="truncate text-[15px] text-text-2">{timeLabel(occupant)}</p>
+                </div>
+                <Button
+                  size="sm"
+                  className="h-12 shrink-0 text-[15px]"
+                  onClick={() => {
+                    setHeat(false);
+                    setMoving({ occupant, fromSeat: null });
+                  }}
+                >
+                  <Armchair aria-hidden />
+                  {t("pickSeat")}
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {seatless.length > 3 && !showAllSeatless ? (
+            <Button variant="ghost" block className="mt-1" onClick={() => setShowAllSeatless(true)}>
+              {t("showAllStranded", { count: seatless.length })}
             </Button>
           ) : null}
         </section>
@@ -412,7 +488,7 @@ export function SeatMap({
                 >
                   {seats.map(({ seat, state, who }, index) => {
                     const pct = usage[seat.id] ?? 0;
-                    const disabled = Boolean(moving) && (state !== "free" || seat.id === moving?.fromSeat.id);
+                    const disabled = Boolean(moving) && (state !== "free" || seat.id === moving?.fromSeat?.id);
                     const delay = Math.min((line ? index : seat.x + seat.y) * 14, 280);
                     return (
                       <li
@@ -484,6 +560,9 @@ export function SeatMap({
         state={selected ? stateFor(selected, null, today).state : "free"}
         shifts={shifts}
         today={today}
+        seatless={seatless}
+        timeLabel={timeLabel}
+        onSeatHere={(occupant) => doMove(occupant, selected!, null)}
         onClose={() => setOpenSeat(null)}
         onAdmit={(shift) => {
           setOpenSeat(null);
@@ -516,6 +595,9 @@ function SeatSheet({
   state,
   shifts,
   today,
+  seatless,
+  timeLabel,
+  onSeatHere,
   onClose,
   onAdmit,
   onMove,
@@ -525,6 +607,9 @@ function SeatSheet({
   state: SeatState;
   shifts: MapShift[];
   today: string;
+  seatless: MapOccupant[];
+  timeLabel: (o: MapOccupant) => string;
+  onSeatHere: (o: MapOccupant) => void;
   onClose: () => void;
   onAdmit: (shift?: MapShift) => void;
   onMove: (o: MapOccupant) => void;
@@ -540,6 +625,8 @@ function SeatSheet({
     ? shifts.filter((s) => !s.isFullDay && !seat.occupants.some((o) => overlaps(o, [[s.startMin, s.endMin]])))
     : [];
   const fullDayFree = seat?.isActive && seat.occupants.length === 0;
+  // Students without a seat whose hours fit on this one.
+  const fits = seat?.isActive ? seatless.filter((w) => !seat.occupants.some((o) => blocksOverlap(o.blocks, w.blocks))) : [];
   const shiftName = (o: MapOccupant) => blocksLabel(o.shiftIds, o.blocks, shifts, (m) => formatMinutesShort(m, locale));
 
   return (
@@ -622,6 +709,26 @@ function SeatSheet({
                 </Button>
               ))}
             </div>
+          ) : null}
+
+          {fits.length > 0 ? (
+            <section aria-labelledby="seat-here" className="rounded-[14px] border border-border p-3">
+              <h3 id="seat-here" className="px-1 text-base font-semibold">{t("seatHereTitle")}</h3>
+              <p className="px-1 text-[15px] text-text-2">{t("seatHereBody")}</p>
+              <ul className="mt-2 space-y-2">
+                {fits.slice(0, 6).map((w) => (
+                  <li key={w.subscriptionId}>
+                    <Button variant="secondary" size="lg" block className="h-auto min-h-14 justify-between py-2" onClick={() => onSeatHere(w)}>
+                      <span className="min-w-0 text-left">
+                        <span className="block truncate">{w.studentName}</span>
+                        <span className="block truncate text-[15px] font-normal text-text-2">{timeLabel(w)}</span>
+                      </span>
+                      <span className="shrink-0 text-base text-brand-soft-fg">{t("seatHereAction")}</span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ) : null}
         </div>
       ) : null}

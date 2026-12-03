@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Armchair,
   IdCard,
   IndianRupee,
   KeyRound,
@@ -15,6 +16,7 @@ import {
   RefreshCw,
   UserX,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -247,6 +249,15 @@ export function StudentProfileView({
               {current.shiftName ? `${current.shiftName} · ` : ""}
               {current.blocks.map(([a, b]) => `${formatMinutesShort(a, locale)} – ${formatMinutesShort(b, locale)}`).join(", ")}
             </p>
+            {!current.seatLabel && s.status !== "left" ? (
+              <Link
+                href={`/seats?assign=${current.id}`}
+                className={buttonVariants({ variant: "soft", className: "mt-3" })}
+              >
+                <Armchair aria-hidden />
+                {t("chooseSeat")}
+              </Link>
+            ) : null}
             {current.locker ? (
               <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-3 py-1 text-[15px] font-medium text-text tabular">
                 <KeyRound className="size-4 text-accent-fg" aria-hidden />

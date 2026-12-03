@@ -60,6 +60,51 @@ test("a student fills the QR form without logging in, and the owner confirms the
   await expect(img).toBeVisible();
   // The picture really loads (not a broken image).
   await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+  await page.keyboard.press("Escape");
+
+  // Confirmed without a seat → the profile offers "सीट दें", which opens the
+  // seat map ready to place them; one tap on a free seat gives it.
+  await page.getByRole("link", { name: "सीट दें" }).click();
+  await expect(page.getByText("QR Student को कौन-सी सीट देनी है?")).toBeVisible();
+  const free = page.getByRole("button", { name: /^सीट \S+, खाली$/ }).first();
+  const label = (await free.innerText()).match(/सीट (\S+), खाली/)?.[1] ?? "";
+  await free.click();
+  await expect(page.getByText(`QR Student को सीट ${label} मिल गई`)).toBeVisible();
+  await expect(page).toHaveURL(/\/seats$/);
+  await expect(page.getByRole("button", { name: new RegExp(`सीट ${label}.*QR Student`) })).toBeVisible();
+});
+
+test("a student without a seat is listed on the seat map and can be seated from a free seat", async ({ page }) => {
+  await login(page, "9999900001");
+  // Make a seatless student: confirm a hand-added student's request without a seat.
+  await page.goto("/more/join");
+  const link = (await page.locator(".poster [data-join-link]").innerText()).trim();
+  const phone = mobile();
+  const s = await (await page.context().browser()!.newContext()).newPage();
+  await s.goto(new URL(link).pathname);
+  await s.locator("#j-name").fill("Seatless Sita");
+  await s.locator("#j-phone").fill(phone);
+  await s.getByRole("checkbox", { name: /Morning/ }).click();
+  await s.locator("#j-guardian").fill("9876509877");
+  await s.locator('input[type=file][capture="user"]').setInputFiles(TINY_PNG);
+  await s.locator("input[data-gallery]").nth(1).setInputFiles(TINY_PNG);
+  await expect(s.getByText("आधार जुड़ गया")).toBeVisible({ timeout: 15_000 });
+  await s.getByRole("button", { name: "भेजें" }).click();
+  await expect(s.getByText("धन्यवाद, Seatless!")).toBeVisible();
+  await page.goto("/students/requests");
+  await page.locator("li", { hasText: "Seatless Sita" }).getByRole("button", { name: "देखें और पक्का करें" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "पक्का करें" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto("/seats");
+  const waiting = page.getByRole("region", { name: /बिना सीट के/ });
+  await expect(waiting.getByText("Seatless Sita")).toBeVisible();
+  // Open a free seat: it offers to seat her there.
+  await page.getByRole("button", { name: /^सीट \S+, खाली$/ }).first().click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: /Seatless Sita.*यह सीट दें/ }).click();
+  await expect(page.getByText(/Seatless Sita को सीट \S+ मिल गई/)).toBeVisible();
+  await expect(page.getByRole("region", { name: /बिना सीट के/ }).getByText("Seatless Sita")).toHaveCount(0);
 });
 
 test("a wrong join link says so and shows no library data", async ({ page }) => {
